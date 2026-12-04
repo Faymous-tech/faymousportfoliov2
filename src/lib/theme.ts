@@ -1,14 +1,14 @@
-// Project card colours from the FayStudios system: cobalt, lime, yellow, ink, repeating.
-// The ink card uses a lime title. Text colours follow the system's contrast rules.
-export type CardTheme = { bg: string; text: string; title: string; muted: string; chipBorder: string };
+// Each project gets its own full-bleed colour (Lime Duo's project slides).
+export type ProjectTheme = { bg: string; text: string; muted: string; chip: string };
 
-const THEMES: CardTheme[] = [
-  { bg: "#2D45FF", text: "#F2F1ED", title: "#F2F1ED", muted: "rgba(242,241,237,0.82)", chipBorder: "rgba(242,241,237,0.45)" },
-  { bg: "#C9F45B", text: "#141414", title: "#141414", muted: "#3B3A36", chipBorder: "rgba(20,20,20,0.35)" },
-  { bg: "#FFC41F", text: "#141414", title: "#141414", muted: "#3B3A36", chipBorder: "rgba(20,20,20,0.35)" },
-  { bg: "#141414", text: "#F2F1ED", title: "#C9F45B", muted: "#C9C7BF", chipBorder: "rgba(242,241,237,0.3)" },
-];
+const THEMES: Record<string, ProjectTheme> = {
+  cleverfolks: { bg: "#7F77DD", text: "#0B1311", muted: "rgba(11,19,17,0.72)", chip: "rgba(11,19,17,0.22)" },
+  nanaade:     { bg: "#378ADD", text: "#F4F7F2", muted: "rgba(244,247,242,0.8)", chip: "rgba(244,247,242,0.32)" },
+  addicto:     { bg: "#E2462F", text: "#F4F7F2", muted: "rgba(244,247,242,0.82)", chip: "rgba(244,247,242,0.34)" },
+  dexcimal:    { bg: "#5DCAA5", text: "#0B1311", muted: "rgba(11,19,17,0.72)", chip: "rgba(11,19,17,0.22)" },
+  repmirror:   { bg: "#F2A623", text: "#0B1311", muted: "rgba(11,19,17,0.72)", chip: "rgba(11,19,17,0.22)" },
+};
+const FALLBACK: ProjectTheme = { bg: "#D3FF3E", text: "#0B1311", muted: "rgba(11,19,17,0.72)", chip: "rgba(11,19,17,0.22)" };
 
-export const cardTheme = (index: number): CardTheme => THEMES[index % THEMES.length];
-
-export const fig = (index: number) => `FIG. ${String(index + 1).padStart(2, "0")}`;
+export const projectTheme = (id: string): ProjectTheme => THEMES[id] ?? FALLBACK;
+export const pad2 = (n: number) => String(n).padStart(2, "0");

@@ -1,61 +1,57 @@
+import Link from "next/link";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { projects } from "@/lib/projects";
+import { LagosTime } from "@/components/ui/Nav";
 
-const socialLinks = [
+const socials = [
   { label: "LinkedIn", href: "https://linkedin.com/in/faymousaisida" },
   { label: "Dribbble", href: "https://dribbble.com/faymousaisida" },
-  { label: "Email",    href: `mailto:${CONTACT_EMAIL}` },
+  { label: "Email", href: `mailto:${CONTACT_EMAIL}` },
 ];
 
 export default function Footer() {
   return (
-    <>
+    <footer style={{ background: "var(--bg)", borderTop: "1px solid var(--line)", overflow: "hidden", position: "relative" }}>
       <style>{`
-        .footer-wrap { padding-top: 80px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 56px; }
-        .footer-row-1 { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-        .footer-social-links { display: flex; align-items: center; gap: 32px; }
-        .footer-row-2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line-dark); padding-top: 20px; }
-        .footer-word { font-size: clamp(72px, 18.4vw, 300px); color: var(--cobalt); white-space: nowrap; line-height: 0.8; letter-spacing: -0.02em; }
-        @media (max-width: 767px) {
-          .footer-row-1 { flex-direction: column; align-items: flex-start; }
-          .footer-social-links { flex-direction: column; align-items: flex-start; gap: 16px; }
-          .footer-row-2 { flex-direction: column; align-items: flex-start; gap: 8px; }
-          .footer-word { font-size: 18vw; }
-        }
-        .footer-link { font-size: 15px; color: var(--cream); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: color 0.2s ease; }
-        .footer-link:hover { color: var(--lime); }
+        .f-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; padding-top: 80px; }
+        @media (max-width: 860px) { .f-grid { grid-template-columns: 1fr 1fr; } }
+        .f-col { display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+        .f-col a { color: var(--text); text-decoration: none; width: fit-content; }
+        .f-word { font-size: 15.4vw; line-height: 0.78; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(236,241,234,0.16); margin: 72px 0 -2.2vw; letter-spacing: -0.04em; text-align: center; }
       `}</style>
-
-      <footer className="on-dark" style={{ backgroundColor: "var(--ink)", color: "var(--cream)", overflow: "hidden" }}>
-        <div className="footer-wrap section-px">
-          {/* ── Row 1: name + social links ── */}
-          <div className="footer-row-1">
-            <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "26px", letterSpacing: "-0.03em" }}>Faymous Aisida</span>
-            <nav aria-label="Footer" className="footer-social-links">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="footer-link"
-                  target={link.href.startsWith("http") ? "_blank" : undefined}
-                  rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                >
-                  {link.label} <span aria-hidden="true">↗</span>
-                </a>
-              ))}
-            </nav>
+      <div className="px">
+        <div className="f-grid">
+          <div className="f-col" style={{ gap: 18 }}>
+            <span style={{ fontSize: 22, fontWeight: 500, letterSpacing: "-0.02em", maxWidth: 300, lineHeight: 1.25 }}>Designed &amp; built with intention.</span>
+            <span className="mono" style={{ color: "var(--muted)" }}>Based in Lagos, NG · <LagosTime /></span>
           </div>
-
-          {/* Big wordmark */}
-          <div aria-hidden="true" className="fs-display footer-word">Faymous Aisida</div>
-
-          {/* ── Row 2: tagline + copyright ── */}
-          <div className="footer-row-2 fs-mono" style={{ color: "var(--text-on-dark-muted)" }}>
-            <span>Designed &amp; built with intention.</span>
-            <span>© {new Date().getFullYear()} Faymous Aisida</span>
-            <a href="#top" style={{ color: "var(--text-on-dark-muted)" }}>Back to top ↑</a>
+          <nav aria-label="Footer" className="f-col">
+            <span className="mono" style={{ color: "var(--muted)" }}>Pages</span>
+            <Link href="/#work" className="u-link">Work</Link>
+            <Link href="/#about" className="u-link">About</Link>
+            <Link href="/#contact" className="u-link">Contact</Link>
+          </nav>
+          <div className="f-col">
+            <span className="mono" style={{ color: "var(--muted)" }}>Case studies</span>
+            {projects.map((p) => <Link key={p.id} href={`/work/${p.id}`} className="u-link">{p.title}</Link>)}
+          </div>
+          <div className="f-col">
+            <span className="mono" style={{ color: "var(--muted)" }}>Contact</span>
+            {socials.map((s) => (
+              <a key={s.label} href={s.href} className="u-link" target={s.href.startsWith("http") ? "_blank" : undefined} rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}>
+                {s.label} ↗
+              </a>
+            ))}
           </div>
         </div>
-      </footer>
-    </>
+
+        <div className="mono" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, color: "var(--muted)", borderTop: "1px solid var(--line)", marginTop: 64, paddingTop: 20 }}>
+          <span>© {new Date().getFullYear()} Faymous Aisida</span>
+          <span>UI/UX Designer · Open to remote &amp; relocation</span>
+          <a href="#top" className="u-link" style={{ color: "var(--muted)" }}>Back to top ↑</a>
+        </div>
+      </div>
+      <div aria-hidden="true" className="display f-word">Faymous</div>
+    </footer>
   );
 }

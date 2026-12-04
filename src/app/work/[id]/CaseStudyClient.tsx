@@ -2,510 +2,337 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Nav from "@/components/ui/Nav";
 import Footer from "@/components/ui/Footer";
-import CTA from "@/components/sections/CTA";
+import LetsTalk from "@/components/home/LetsTalk";
+import PixelNumber from "@/components/ui/PixelNumber";
 import { projects } from "@/lib/projects";
-import { cardTheme, fig } from "@/lib/theme";
+import { projectTheme, pad2 } from "@/lib/theme";
 
-// ── Helpers ────────────────────────────────────────────────────────────────
+gsap.registerPlugin(ScrollTrigger);
 
-function useFadeUp(ref: React.RefObject<HTMLDivElement | null>) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        el.style.opacity = "1";
-        el.style.transform = "translateY(0)";
-        observer.unobserve(el);
-      },
-      { threshold: 0.08 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [ref]);
-}
+const FRAME: React.CSSProperties = { background: "var(--surface)", borderRadius: "var(--radius)", padding: 10, border: "1px solid var(--line)" };
 
-const FADE: React.CSSProperties = {
-  opacity: 0,
-  transform: "translateY(30px)",
-  transition: "opacity 0.6s ease-out, transform 0.6s ease-out",
-};
-
-/* Section heading: mono number + display caps title on a 1.5px ink rule (FayStudios legal-page pattern). */
-function SectionHead({ title, num, rule = true }: { title: string; num?: string; rule?: boolean }) {
+function Head({ num, title }: { num: string; title: string }) {
   return (
-    <div className="cs-head" style={{ borderTop: rule ? "1.5px solid var(--ink)" : "none" }}>
-      <h2 className="fs-display cs-section-title">{title.toUpperCase()}</h2>
-      {num && <span className="fs-mono" style={{ fontSize: "13px", color: "var(--red-deep)" }}>{num}</span>}
+    <div data-reveal style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, borderTop: "1px solid var(--line)", paddingTop: 24, marginBottom: 40 }}>
+      <h2 className="display" style={{ fontSize: "clamp(36px, 5vw, 84px)", margin: 0 }}>{title}</h2>
+      <span className="mono" style={{ color: "var(--lime)" }}>({num})</span>
     </div>
   );
 }
 
-const FRAME: React.CSSProperties = {
-  background: "var(--white)",
-  borderRadius: "var(--radius-card)",
-  padding: "10px",
-  boxShadow: "var(--shadow-panel)",
-};
-
-// ── Page ───────────────────────────────────────────────────────────────────
-
-export default function CaseStudyPage() {
-  const params  = useParams();
-  const id      = Array.isArray(params.id) ? params.id[0] : (params.id ?? "");
-  const index   = projects.findIndex((p) => p.id === id);
-  const project = projects[index];
-  const theme   = cardTheme(Math.max(index, 0));
-
-  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
-
-  const heroRef      = useRef<HTMLDivElement>(null);
-  const problemRef   = useRef<HTMLDivElement>(null);
-  const storyRef     = useRef<HTMLDivElement>(null);
-  const researchRef  = useRef<HTMLDivElement>(null);
-  const outcomeRef   = useRef<HTMLDivElement>(null);
-  const moreRef      = useRef<HTMLDivElement>(null);
-  const showcaseRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  useFadeUp(heroRef);
-  useFadeUp(problemRef);
-  useFadeUp(storyRef);
-  useFadeUp(researchRef);
-  useFadeUp(outcomeRef);
-  useFadeUp(moreRef);
+/* Urbane-style list: a tilted preview follows the cursor over the rows. */
+function MoreProjects({ current }: { current: string }) {
+  const list = useRef<HTMLDivElement>(null);
+  const prev = useRef<HTMLDivElement>(null);
+  const others = projects.filter((p) => p.id !== current);
 
   useEffect(() => {
-    const observers: IntersectionObserver[] = [];
-    showcaseRefs.current.forEach((el) => {
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting) return;
-          el.style.opacity = "1";
-          el.style.transform = "translateY(0)";
-          obs.unobserve(el);
-        },
-        { threshold: 0.08 }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-    return () => observers.forEach((o) => o.disconnect());
+    const l = list.current!, pv = prev.current!;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const xTo = gsap.quickTo(pv, "x", { duration: 0.6, ease: "power3" });
+    const yTo = gsap.quickTo(pv, "y", { duration: 0.6, ease: "power3" });
+    const rTo = gsap.quickTo(pv, "rotation", { duration: 0.6, ease: "power3" });
+    let lx = 0;
+    const move = (e: PointerEvent) => {
+      const r = l.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      xTo(x - 160); yTo(y - 110); rTo(gsap.utils.clamp(-14, 14, (e.clientX - lx) * 0.6)); lx = e.clientX;
+      const row = (e.target as HTMLElement).closest<HTMLElement>("[data-row]");
+      pv.querySelectorAll<HTMLElement>("[data-img]").forEach((img) => { img.style.opacity = img.dataset.img === row?.dataset.row ? "1" : "0"; });
+      gsap.to(pv, { scale: row ? 1 : 0.6, opacity: row ? 1 : 0, duration: 0.35, overwrite: "auto" });
+    };
+    const leave = () => gsap.to(pv, { scale: 0.6, opacity: 0, duration: 0.3 });
+    l.addEventListener("pointermove", move); l.addEventListener("pointerleave", leave);
+    return () => { l.removeEventListener("pointermove", move); l.removeEventListener("pointerleave", leave); };
   }, []);
+
+  return (
+    <div ref={list} style={{ position: "relative", borderTop: "1px solid var(--line)" }}>
+      <style>{`
+        .mp-row { display: grid; grid-template-columns: 60px 1fr auto; align-items: center; gap: 20px; padding: 26px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; transition: color .3s ease, padding .5s var(--ease-out); }
+        .mp-row:hover { color: var(--lime); padding-left: 12px; }
+        .mp-name { font-size: clamp(30px, 4.4vw, 72px); }
+        @media (max-width: 767px) { .mp-row { grid-template-columns: 36px 1fr; } .mp-cat { display: none; } }
+      `}</style>
+      {others.map((p) => (
+        <Link key={p.id} href={`/work/${p.id}`} className="mp-row" data-row={p.id}>
+          <span className="mono" style={{ color: "var(--muted)" }}>{pad2(projects.indexOf(p) + 1)}</span>
+          <span className="display mp-name">{p.title}</span>
+          <span className="mono mp-cat" style={{ color: "var(--muted)", textAlign: "right" }}>{p.category}</span>
+        </Link>
+      ))}
+      <div ref={prev} aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, width: 320, height: 220, borderRadius: 18, overflow: "hidden", pointerEvents: "none", opacity: 0, zIndex: 5, boxShadow: "0 30px 60px -20px rgba(0,0,0,.6)" }}>
+        {others.map((p) => (
+          <div key={p.id} data-img={p.id} style={{ position: "absolute", inset: 0, opacity: 0, transition: "opacity .25s ease" }}>
+            <Image src={p.heroImage} alt="" fill sizes="320px" style={{ objectFit: "cover" }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function CaseStudyPage() {
+  const params = useParams();
+  const id = Array.isArray(params.id) ? params.id[0] : (params.id ?? "");
+  const index = projects.findIndex((p) => p.id === id);
+  const project = projects[index];
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!root.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(".cs-title > span", { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: "expo.out", stagger: 0.08, delay: 0.1 });
+      gsap.fromTo(".cs-hero-img", { y: 80, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 1.4, ease: "expo.out", delay: 0.25 });
+      gsap.to(".cs-water", { xPercent: -12, ease: "none", scrollTrigger: { trigger: ".cs-hero", start: "top top", end: "bottom top", scrub: true } });
+      gsap.to(".cs-hero-img", { yPercent: -8, ease: "none", scrollTrigger: { trigger: ".cs-hero", start: "top top", end: "bottom top", scrub: true } });
+      ScrollTrigger.batch("[data-reveal]", {
+        start: "top 88%",
+        onEnter: (els) => gsap.fromTo(els, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "expo.out", stagger: 0.08, overwrite: true }),
+      });
+    }, root);
+    return () => ctx.revert();
+  }, [id]);
 
   if (!project) {
     return (
       <>
-        <Nav solid />
-        <main style={{ padding: "200px var(--section-px)", backgroundColor: "var(--cream)", minHeight: "100vh" }}>
-          <p style={{ fontSize: "18px", color: "var(--text-muted)" }}>Project not found.</p>
+        <Nav />
+        <main className="px" style={{ padding: "200px var(--px)", minHeight: "100vh" }}>
+          <p style={{ color: "var(--muted)" }}>Project not found.</p>
         </main>
         <Footer />
       </>
     );
   }
 
+  const t = projectTheme(project.id);
   const showcaseList =
     project.showcaseImages && project.showcaseImages.length > 0
       ? project.showcaseImages
       : [0, 1, 2].map(() => ({ src: project.heroImage, caption: `Selected screen from the ${project.title} experience.` }));
-
-  const otherProjects = projects.filter((p) => p.id !== project.id);
+  const isDesignSystem = !!project.processImages;
+  const flowsLabel = isDesignSystem ? "Design system" : "More flows";
 
   return (
-    <>
+    <div ref={root}>
       <style>{`
-        .cs-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 72px; align-items: start; }
-        @media (max-width: 767px) { .cs-two-col { grid-template-columns: 1fr; gap: 40px; } }
-
-        .cs-story-meta { position: sticky; top: 112px; }
-        @media (max-width: 767px) { .cs-story-meta { position: static; } }
-
-        .cs-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 28px; margin-bottom: 36px; }
-        .cs-section-title { font-size: clamp(44px, 6vw, 88px); margin: 0; }
-
-        .cs-title { font-size: clamp(64px, 11vw, 168px); line-height: 0.85; margin: 0; text-transform: uppercase; }
-        .cs-hero-star { position: absolute; z-index: 0; top: 170px; right: -80px; width: 340px; height: 340px; pointer-events: none; opacity: 0.9; }
-        @media (max-width: 767px) { .cs-hero-star { top: 186px; right: -46px; width: 104px; height: 104px; } }
-
-        .cs-back { position: relative; color: inherit; text-decoration: none; }
-        .cs-back::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 200ms cubic-bezier(.3,.7,.4,1); }
-        .cs-back:hover::after, .cs-back:focus-visible::after { transform: scaleX(1); }
-
-        /* More-projects list row */
-        .more-row { display: flex; align-items: center; gap: 24px; padding: 28px 0; text-decoration: none; color: var(--ink); cursor: pointer; position: relative; z-index: 1; }
-        .more-row:hover { z-index: 10; }
-        .more-row:hover .more-row-name { color: var(--cobalt); }
-        .more-row-arrow { display: none; }
-        .more-row-name { font-size: clamp(40px, 5vw, 72px); line-height: 0.9; flex-shrink: 0; text-transform: uppercase; transition: color 180ms ease; }
-        .more-row-desc { font-size: 16px; color: var(--text-muted); margin-left: auto; text-align: right; line-height: 1.5; max-width: 460px; }
-        @media (max-width: 767px) {
-          .more-row-name { font-size: 40px; }
-          .more-row-desc { display: none; }
-          .more-row-arrow { display: block; margin-left: auto; flex-shrink: 0; font-size: 24px; }
-        }
-
-        .cs-caption { display: flex; align-items: baseline; gap: 14px; margin-top: 16px; color: var(--text-subtle); }
-
+        .cs-hero { position: relative; overflow: hidden; padding-top: 104px; padding-bottom: 64px; }
+        .cs-water { position: absolute; left: 0; top: 46%; transform: translateY(-50%); white-space: nowrap; font-size: 26vw; line-height: .8; opacity: .16; pointer-events: none; }
+        .cs-title { font-size: clamp(52px, 9vw, 160px); margin: 0; }
+        .cs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 64px; }
+        .cs-story { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px 72px; align-items: start; }
+        .cs-meta { position: sticky; top: 100px; }
+        .cs-research { display: grid; grid-template-columns: 55fr 45fr; gap: 48px; align-items: start; }
         .ds-card { height: 700px; }
-        @media (max-width: 767px) { .ds-card { height: 300px; } }
-
-        .ve-scroll { scrollbar-width: thin; scrollbar-color: rgba(20,20,20,0.25) transparent; }
-        .ve-scroll::-webkit-scrollbar { width: 4px; }
-        .ve-scroll::-webkit-scrollbar-thumb { background: rgba(20,20,20,0.25); border-radius: 2px; }
-        .ve-scroll-x { scrollbar-width: thin; scrollbar-color: rgba(20,20,20,0.25) transparent; }
-        .ve-scroll-x::-webkit-scrollbar { height: 4px; }
-        .ve-scroll-x::-webkit-scrollbar-thumb { background: rgba(20,20,20,0.25); border-radius: 2px; }
-        @media (max-width: 767px) {
-          .research-grid { grid-template-columns: 1fr !important; gap: 28px !important; }
-          .research-grid > p { order: 2; }
+        .ve-scroll { scrollbar-width: thin; scrollbar-color: rgba(236,241,234,.25) transparent; }
+        .ve-scroll-x { scrollbar-width: thin; scrollbar-color: rgba(236,241,234,.25) transparent; }
+        .cs-cap { display: flex; gap: 14px; margin-top: 16px; color: var(--muted); }
+        .cs-sec { padding-top: clamp(72px, 12vh, 128px); }
+        @media (max-width: 860px) {
+          .cs-two, .cs-story, .cs-research { grid-template-columns: 1fr; }
+          .cs-meta { position: static; }
+          .ds-card { height: 320px; }
+          .cs-water { font-size: 40vw; top: 30%; }
         }
-        @media (prefers-reduced-motion: reduce) { .cs-back::after { transition: none; } }
       `}</style>
 
-      <Nav solid />
+      <Nav />
 
-      <main id="top" style={{ backgroundColor: "var(--cream)", minHeight: "100vh" }}>
-
-        {/* ── 1. HERO — band in the project's card colour, image overlapping its bottom edge ── */}
-        <section style={{ position: "relative", overflow: "hidden", backgroundColor: theme.bg, color: theme.text }} className={theme.text === "#F2F1ED" ? "on-dark" : undefined}>
-          <svg className="fs-spin-60 cs-hero-star" viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M50 0C53 34 66 47 100 50C66 53 53 66 50 100C47 66 34 53 0 50C34 47 47 34 50 0Z" fill={theme.title} />
-          </svg>
-
-          <div ref={heroRef} className="section-px" data-reveal style={{ ...FADE, position: "relative", zIndex: 1, paddingTop: "128px", paddingBottom: "56px", display: "flex", flexDirection: "column", gap: "28px" }}>
-            <div className="fs-mono" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "12px", fontSize: "13px" }}>
-              <Link href="/#work" className="cs-back">← Back to work</Link>
-              <span>{fig(index)} / {project.category} · {project.year}</span>
+      <main>
+        {/* ── Project slide: full-bleed colour, watermark name, framed hero image ── */}
+        <section className="cs-hero" style={{ background: t.bg, color: t.text }}>
+          <div aria-hidden="true" className="display cs-water">{project.title} {project.title}</div>
+          <div className="px" style={{ position: "relative", zIndex: 1 }}>
+            <div className="mono" style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+              <Link href="/#work" className="u-link" style={{ color: t.text }}>← Back to work</Link>
+              <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{pad2(index + 1)} / {pad2(projects.length)} · {project.category} · {project.year}</span>
             </div>
-
-            <h1 className="fs-display cs-title" style={{ color: theme.title }}>{project.title}</h1>
-
-            <p style={{ fontSize: "clamp(22px, 2.8vw, 36px)", lineHeight: 1.25, maxWidth: "900px", margin: 0, letterSpacing: "-0.01em" }}>
-              {project.description}
-            </p>
-          </div>
-
-          {/* Hero image: white frame straddling the band and the cream page below */}
-          <div className="section-px" style={{ position: "relative", zIndex: 1, background: `linear-gradient(to bottom, ${theme.bg} 0, ${theme.bg} 55%, var(--cream) 55%, var(--cream) 100%)`, paddingBottom: "24px" }}>
-            <div style={FRAME}>
-              <div style={{ position: "relative", aspectRatio: "16 / 9", borderRadius: "20px", overflow: "hidden", width: "100%" }}>
-                <Image src={project.heroImage} alt={project.title} fill priority style={{ objectFit: "cover" }} sizes="(max-width: 768px) 100vw, 90vw" />
-              </div>
+            <h1 className="display cs-title" style={{ marginTop: 48 }}>
+              <span className="mask"><span>{project.title}</span></span>
+            </h1>
+            <p style={{ fontSize: "clamp(20px, 2.2vw, 32px)", lineHeight: 1.25, letterSpacing: "-0.02em", maxWidth: 860, margin: "24px 0 0", color: t.text }}>{project.description}</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 24 }}>
+              {project.tags.map((tag) => <span key={tag} className="mono" style={{ fontSize: 11, border: `1px solid ${t.chip}`, borderRadius: 99, padding: "6px 11px" }}>{tag}</span>)}
+            </div>
+            <div className="cs-hero-img" style={{ marginTop: 48, borderRadius: "var(--radius)", overflow: "hidden", position: "relative", aspectRatio: "16 / 9", boxShadow: "0 40px 80px -30px rgba(0,0,0,.55)" }}>
+              <Image src={project.heroImage} alt={project.title} fill priority style={{ objectFit: "cover" }} sizes="(max-width: 768px) 100vw, 92vw" />
             </div>
           </div>
         </section>
 
-        {/* ── 2. PROBLEM / SOLUTION ─────────────────────── */}
-        {(project.problem || project.solution) && (
-          <div ref={problemRef} className="section-px" data-reveal style={{ ...FADE, paddingTop: "80px", paddingBottom: "64px" }}>
-            <div className="cs-two-col">
+        <div className="px">
+          {/* ── Problem / Solution ── */}
+          {(project.problem || project.solution) && (
+            <section className="cs-sec cs-two">
               {project.problem && (
-                <div>
-                  <SectionHead title="Problem" />
-                  <p style={{ fontSize: "19px", lineHeight: 1.6, margin: 0, color: "var(--text-muted)" }}>{project.problem}</p>
+                <div data-reveal>
+                  <span className="mono" style={{ color: "var(--lime)" }}>Problem</span>
+                  <p style={{ fontSize: "clamp(22px, 2.2vw, 32px)", lineHeight: 1.3, letterSpacing: "-0.02em", margin: "18px 0 0" }}>{project.problem}</p>
                 </div>
               )}
               {project.solution && (
-                <div>
-                  <SectionHead title="Solution" />
-                  <p style={{ fontSize: "19px", lineHeight: 1.6, margin: 0, color: "var(--text-muted)" }}>{project.solution}</p>
+                <div data-reveal>
+                  <span className="mono" style={{ color: "var(--lime)" }}>Solution</span>
+                  <p style={{ fontSize: "clamp(22px, 2.2vw, 32px)", lineHeight: 1.3, letterSpacing: "-0.02em", margin: "18px 0 0" }}>{project.solution}</p>
                 </div>
               )}
-            </div>
-          </div>
-        )}
-
-        {/* ── 3. STORY + STICKY METADATA ───────────────────────────── */}
-        {project.story && project.story.length > 0 && (
-          <div ref={storyRef} className="section-px" data-reveal style={{ ...FADE, paddingTop: "64px", paddingBottom: "80px", position: "relative" }}>
-            <div className="cs-two-col">
-              <div style={{ maxWidth: "720px" }}>
-                {project.story.map((para, i) => (
-                  <p
-                    key={i}
-                    style={{
-                      fontSize: i === 0 ? "clamp(22px, 2.2vw, 28px)" : "17px",
-                      fontWeight: i === 0 ? 500 : 400,
-                      color: i === 0 ? "var(--ink)" : "var(--text-muted)",
-                      lineHeight: i === 0 ? 1.4 : 1.7,
-                      letterSpacing: i === 0 ? "-0.01em" : 0,
-                      marginTop: 0,
-                      marginBottom: i < project.story!.length - 1 ? "32px" : 0,
-                    }}
-                  >
-                    {para}
-                  </p>
-                ))}
-              </div>
-
-              {/* Sticky metadata in the yellow "short version" card */}
-              <div className="cs-story-meta">
-                <div style={{ background: "var(--yellow)", color: "var(--ink)", borderRadius: "var(--radius-card)", padding: "28px", display: "flex", flexDirection: "column", gap: "22px" }}>
-                  {[
-                    { label: "Year",      value: project.year },
-                    { label: "Timeframe", value: "16 days" },
-                    { label: "Tools",     value: project.tools },
-                    { label: "Category",  value: project.category },
-                  ].map(({ label, value }) =>
-                    value ? (
-                      <div key={label} style={{ display: "flex", gap: "12px" }}>
-                        <span aria-hidden="true" style={{ fontWeight: 700 }}>✦</span>
-                        <div>
-                          <div className="fs-mono" style={{ marginBottom: "4px" }}>{label}</div>
-                          <div style={{ fontSize: "22px", fontWeight: 500, lineHeight: 1.2 }}>{value}</div>
-                        </div>
-                      </div>
-                    ) : null
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── 4a. RESEARCH (01) ─────────────────────────────────────────── */}
-        <div ref={researchRef} className="section-px" data-reveal style={{ ...FADE, paddingTop: "80px", paddingBottom: "80px" }}>
-          <SectionHead title="Research" num="01" />
-
-          <div className="research-grid" style={{ display: "grid", gridTemplateColumns: "55fr 45fr", gap: "48px", alignItems: "start" }}>
-            <p style={{ fontSize: "17px", lineHeight: 1.75, maxWidth: "560px", margin: 0, color: "var(--text-muted)" }}>{project.research ?? ""}</p>
-
-            {project.researchVideo ? (
-              <div style={FRAME}>
-                <div style={{ borderRadius: "20px", overflow: "hidden" }}>
-                  <video src={project.researchVideo} autoPlay loop muted playsInline style={{ width: "100%", height: "auto", display: "block" }} />
-                </div>
-              </div>
-            ) : project.researchImage ? (
-              <div style={FRAME}>
-                <div style={{ position: "relative", aspectRatio: "4 / 3", borderRadius: "20px", overflow: "hidden" }}>
-                  <Image src={project.researchImage} alt={`${project.title} — research`} fill style={{ objectFit: "cover" }} sizes="(max-width: 768px) 100vw, 45vw" />
-                </div>
-              </div>
-            ) : (
-              <div style={{ backgroundColor: "var(--white)", borderRadius: "var(--radius-card)", aspectRatio: "4 / 3", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <span className="fs-mono" style={{ color: "var(--text-subtle)" }}>Research visuals coming soon</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* ── 4b. VISUAL EXPLORATIONS (02) ────────────────────────── */}
-        <div ref={(el) => { showcaseRefs.current[0] = el; }} className="section-px" data-reveal style={{ ...FADE, paddingTop: "64px", paddingBottom: "64px" }}>
-          <SectionHead title="Visual explorations" num="02" />
-
-          <p style={{ fontSize: "17px", lineHeight: 1.75, maxWidth: "640px", marginBottom: "40px", marginTop: 0, color: "var(--text-muted)" }}>
-            With a clear understanding of user needs, we moved into visual exploration — translating research insights into early interface concepts, layout structures, and interaction patterns that would define the product&apos;s look and feel.
-          </p>
-
-          {project.visualExplorationsImage ? (
-            project.id === "addicto" ? (
-              /* Addicto — wide filmstrip: fills box height, scrolls horizontally */
-              <div style={{ ...FRAME, padding: 0, overflow: "hidden" }}>
-                <div className="ve-scroll-x" style={{ aspectRatio: "16 / 9", overflowX: "auto", overflowY: "hidden", width: "100%", padding: "20px", boxSizing: "border-box" }}>
-                  <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="90vw" style={{ height: "100%", width: "auto", maxWidth: "none", display: "block" }} />
-                </div>
-              </div>
-            ) : project.id === "repmirror" ? (
-              /* RepMirror — 16:9 screens strip: flush fill */
-              <div style={{ ...FRAME, background: "#191919" }}>
-                <div style={{ borderRadius: "20px", overflow: "hidden" }}>
-                  <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="90vw" style={{ width: "100%", height: "auto", display: "block" }} />
-                </div>
-              </div>
-            ) : (
-              /* Scrollable treatment */
-              <div style={{ ...FRAME, padding: 0, overflow: "hidden" }}>
-                <div className="ve-scroll" style={{ aspectRatio: "16 / 9", overflowY: "auto", overflowX: "hidden", width: "100%", padding: "20px", boxSizing: "border-box" }}>
-                  <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="(max-width: 768px) 100vw, 90vw" style={{ width: "100%", height: "auto", display: "block", borderRadius: "12px" }} />
-                </div>
-              </div>
-            )
-          ) : (
-            <div style={FRAME}>
-              <div style={{ position: "relative", aspectRatio: "16 / 9", borderRadius: "20px", overflow: "hidden", width: "100%" }}>
-                <Image src={showcaseList[1].src} alt={`${project.title} — screen 2`} fill style={{ objectFit: "cover" }} sizes="(max-width: 768px) 100vw, 90vw" />
-              </div>
-            </div>
+            </section>
           )}
 
-          <div className="cs-caption fs-mono">
-            <span style={{ color: "var(--red-deep)", whiteSpace: "nowrap" }}>FIG. 02</span>
-            <span>{showcaseList[1].caption}</span>
-          </div>
-        </div>
-
-        {/* ── 4c. DESIGN SYSTEM / MORE FLOWS (03) ─────────────────── */}
-        {(() => {
-          const isDesignSystem = !!project.processImages;
-          const label = isDesignSystem ? "Design system" : "More flows";
-          const paragraph = isDesignSystem
-            ? "A cohesive design system was established to ensure consistency across every screen — covering typography scales, color tokens, spacing rules, and reusable component patterns."
-            : "A selection of additional screens showcasing the depth of the product experience — from edge cases to secondary flows that round out the full user journey.";
-          const placeholderText = isDesignSystem ? "Design system screens coming soon" : "Additional screens coming soon";
-          const cardA = project.processImages?.[0];
-          const cardB = project.processImages?.[1];
-
-          return (
-            <div ref={(el) => { showcaseRefs.current[1] = el; }} className="section-px" data-reveal style={{ ...FADE, paddingTop: "64px", paddingBottom: "80px" }}>
-              <SectionHead title={label} num="03" />
-
-              <p style={{ fontSize: "17px", lineHeight: 1.75, maxWidth: "640px", marginBottom: "40px", marginTop: 0, color: "var(--text-muted)" }}>{paragraph}</p>
-
-              <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
-                {([
-                  { card: cardA, scrollSrc: project.moreFlowsImage1 },
-                  { card: cardB, scrollSrc: project.moreFlowsImage2 },
-                ] as { card: typeof cardA; scrollSrc: string | undefined }[]).map(({ card, scrollSrc }, ci) => (
-                  <div
-                    key={ci}
-                    className="ds-card"
-                    style={{
-                      flex: "1 1 calc(50% - 12px)",
-                      minWidth: "280px",
-                      borderRadius: "var(--radius-card)",
-                      overflow: "hidden",
-                      position: "relative",
-                      backgroundColor: "var(--white)",
-                      boxShadow: "var(--shadow-panel)",
-                      display: scrollSrc || card ? "block" : "flex",
-                      alignItems: scrollSrc || card ? undefined : "center",
-                      justifyContent: scrollSrc || card ? undefined : "center",
-                    }}
-                  >
-                    {scrollSrc ? (
-                      <div
-                        className="ve-scroll"
-                        style={project.id === "addicto" || project.id === "repmirror"
-                          ? { width: "100%", height: "100%", overflow: "hidden", padding: "0", boxSizing: "border-box" }
-                          : ci === 0
-                          ? { width: "100%", height: "100%", overflow: "hidden", padding: "0", boxSizing: "border-box" }
-                          : project.id === "dexcimal"
-                            ? { width: "100%", height: "100%", overflow: "hidden", padding: "0", boxSizing: "border-box" }
-                            : { width: "100%", height: "100%", overflowY: "auto", overflowX: "hidden", padding: "20px", boxSizing: "border-box" }}
-                      >
-                        <Image
-                          src={scrollSrc}
-                          alt={`${project.title} — ${label} ${ci + 1}`}
-                          width={0}
-                          height={0}
-                          sizes="(max-width: 768px) 100vw, 45vw"
-                          style={project.id === "addicto" || project.id === "repmirror"
-                            ? { width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block" }
-                            : ci === 0
-                            ? { width: "100%", height: "100%", objectFit: "cover", objectPosition: project.id === "dexcimal" ? "center" : "center 100%", display: "block" }
-                            : project.id === "dexcimal"
-                              ? { width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block" }
-                              : { width: "100%", height: "auto", display: "block" }}
-                        />
-                      </div>
-                    ) : card ? (
-                      <Image src={card.src} alt={`${project.title} — ${label} ${ci + 1}`} fill style={{ objectFit: "cover" }} sizes="(max-width: 768px) 100vw, 45vw" />
-                    ) : (
-                      <span className="fs-mono" style={{ color: "var(--text-subtle)" }}>{placeholderText}</span>
-                    )}
-                  </div>
+          {/* ── Story + sticky meta ── */}
+          {project.story && project.story.length > 0 && (
+            <section className="cs-sec cs-story">
+              <div>
+                {project.story.map((para, i) => (
+                  <p key={i} data-reveal style={{ fontSize: i === 0 ? "clamp(20px, 1.8vw, 26px)" : 17, lineHeight: i === 0 ? 1.45 : 1.7, color: i === 0 ? "var(--text)" : "var(--muted)", margin: `0 0 ${i < project.story!.length - 1 ? 28 : 0}px` }}>{para}</p>
                 ))}
               </div>
-
-              <div className="cs-caption fs-mono">
-                <span style={{ color: "var(--red-deep)", whiteSpace: "nowrap" }}>FIG. 03</span>
-                <span>
-                  {isDesignSystem
-                    ? "A snapshot of the component library, typography scale, and color tokens used across the product."
-                    : "Additional screens highlighting the depth and consistency of the full product experience."}
-                </span>
+              <div className="cs-meta" data-reveal>
+                <div style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "var(--radius)", padding: 28, display: "flex", flexDirection: "column", gap: 22 }}>
+                  {[
+                    { label: "Year", value: project.year },
+                    { label: "Timeframe", value: "16 days" },
+                    { label: "Tools", value: project.tools },
+                    { label: "Category", value: project.category },
+                  ].map(({ label, value }) => value ? (
+                    <div key={label} style={{ display: "flex", justifyContent: "space-between", gap: 16, borderBottom: "1px solid var(--line)", paddingBottom: 14 }}>
+                      <span className="mono" style={{ color: "var(--muted)" }}>{label}</span>
+                      <span style={{ textAlign: "right", fontWeight: 500 }}>{value}</span>
+                    </div>
+                  ) : null)}
+                  <span style={{ width: 44, height: 6, borderRadius: 9, background: t.bg }} aria-hidden="true" />
+                </div>
               </div>
-            </div>
-          );
-        })()}
+            </section>
+          )}
 
-        {/* ── 5. OUTCOME (04) — ink band ───────────────────────────────────────── */}
-        {project.outcome && (
-          <section className="on-dark" style={{ backgroundColor: "var(--ink)", color: "var(--cream)" }}>
-            <div ref={outcomeRef} className="section-px" data-reveal style={{ ...FADE, paddingTop: "110px", paddingBottom: "110px", display: "flex", flexWrap: "wrap", gap: "32px 72px", alignItems: "flex-end", justifyContent: "space-between" }}>
-              <div style={{ flex: "1 1 520px", minWidth: 0 }}>
-                <span className="fs-mono" style={{ fontSize: "13px", color: "var(--red-soft)" }}>04</span>
-                <h2 className="fs-display" style={{ fontSize: "clamp(52px, 8vw, 120px)", margin: "16px 0 0" }}>
-                  OUTCOME &amp; <span style={{ color: "var(--lime)" }}>LEARNINGS</span>
-                </h2>
+          {/* ── 01 Research ── */}
+          <section className="cs-sec">
+            <Head num="01" title="Research" />
+            <div className="cs-research">
+              <p data-reveal style={{ fontSize: 17, lineHeight: 1.75, color: "var(--muted)", margin: 0, maxWidth: 560 }}>{project.research ?? ""}</p>
+              <div data-reveal>
+                {project.researchVideo ? (
+                  <div style={FRAME}><div style={{ borderRadius: 20, overflow: "hidden" }}><video src={project.researchVideo} autoPlay loop muted playsInline style={{ width: "100%", height: "auto", display: "block" }} /></div></div>
+                ) : project.researchImage ? (
+                  <div style={FRAME}><div style={{ position: "relative", aspectRatio: "4 / 3", borderRadius: 20, overflow: "hidden" }}><Image src={project.researchImage} alt={`${project.title} — research`} fill style={{ objectFit: "cover" }} sizes="(max-width: 768px) 100vw, 45vw" /></div></div>
+                ) : (
+                  <div style={{ ...FRAME, aspectRatio: "4 / 3", display: "grid", placeItems: "center" }}><span className="mono" style={{ color: "var(--muted)" }}>Research visuals coming soon</span></div>
+                )}
               </div>
-              <p style={{ flex: "1 1 380px", fontSize: "clamp(20px, 2vw, 24px)", lineHeight: 1.45, maxWidth: "560px", margin: 0, color: "var(--cream)" }}>
-                {project.outcome}
-              </p>
             </div>
           </section>
-        )}
 
-        {/* ── 6. MORE PROJECTS ─────────────────────────────────────── */}
-        <div ref={moreRef} className="section-px" data-reveal style={{ ...FADE, paddingTop: "110px", paddingBottom: "120px" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "16px", marginBottom: "40px" }}>
-            <h2 className="fs-display" style={{ fontSize: "clamp(60px, 10vw, 156px)", lineHeight: 0.85, letterSpacing: "-0.02em", margin: 0 }}>MORE PROJECTS</h2>
-            <span className="fs-mono" style={{ fontSize: "13px" }}>[{String(otherProjects.length).padStart(2, "0")} MORE]</span>
-          </div>
-
-          <div style={{ borderTop: "1.5px solid var(--ink)" }}>
-            {otherProjects.map((p, i) => {
-              const isHovered = hoveredRow === i;
-              return (
-                <Link
-                  key={p.id}
-                  href={`/work/${p.id}`}
-                  className="more-row"
-                  style={{ borderBottom: "1.5px solid var(--ink)" }}
-                  onMouseEnter={() => setHoveredRow(i)}
-                  onMouseLeave={() => setHoveredRow(null)}
-                  onFocus={() => setHoveredRow(i)}
-                  onBlur={() => setHoveredRow(null)}
-                >
-                  {/* Hover-reveal tilted floating card */}
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      position: "absolute",
-                      left: "50%",
-                      top: "50%",
-                      background: "var(--white)",
-                      border: "2.5px solid var(--ink)",
-                      padding: "8px",
-                      borderRadius: "var(--radius-card-sm)",
-                      boxShadow: "var(--shadow-float)",
-                      opacity: isHovered ? 1 : 0,
-                      pointerEvents: "none",
-                      transform: `translateX(-50%) translateY(-50%) rotate(-6deg) scale(${isHovered ? 1 : 0.9})`,
-                      transition: "opacity 0.2s ease, transform 0.2s ease",
-                      zIndex: 20,
-                    }}
-                  >
-                    <div style={{ width: "180px", height: "112px", position: "relative", overflow: "hidden", borderRadius: "12px" }}>
-                      <Image src={p.heroImage} alt="" fill style={{ objectFit: "cover" }} sizes="180px" />
+          {/* ── 02 Visual explorations ── */}
+          <section className="cs-sec">
+            <Head num="02" title="Visual explorations" />
+            <p data-reveal style={{ fontSize: 17, lineHeight: 1.75, color: "var(--muted)", maxWidth: 640, margin: "0 0 40px" }}>
+              With a clear understanding of user needs, we moved into visual exploration — translating research insights into early interface concepts, layout structures, and interaction patterns that would define the product&apos;s look and feel.
+            </p>
+            <div data-reveal>
+              {project.visualExplorationsImage ? (
+                project.id === "addicto" ? (
+                  <div style={{ ...FRAME, padding: 0, overflow: "hidden" }}>
+                    <div className="ve-scroll-x" style={{ aspectRatio: "16 / 9", overflowX: "auto", overflowY: "hidden", width: "100%", padding: 20, boxSizing: "border-box" }}>
+                      <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="90vw" style={{ height: "100%", width: "auto", maxWidth: "none", display: "block" }} />
                     </div>
                   </div>
+                ) : project.id === "repmirror" ? (
+                  <div style={FRAME}><div style={{ borderRadius: 20, overflow: "hidden" }}><Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="90vw" style={{ width: "100%", height: "auto", display: "block" }} /></div></div>
+                ) : (
+                  <div style={{ ...FRAME, padding: 0, overflow: "hidden" }}>
+                    <div className="ve-scroll" style={{ aspectRatio: "16 / 9", overflowY: "auto", overflowX: "hidden", width: "100%", padding: 20, boxSizing: "border-box" }}>
+                      <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="(max-width: 768px) 100vw, 90vw" style={{ width: "100%", height: "auto", display: "block", borderRadius: 12 }} />
+                    </div>
+                  </div>
+                )
+              ) : (
+                <div style={FRAME}><div style={{ position: "relative", aspectRatio: "16 / 9", borderRadius: 20, overflow: "hidden" }}><Image src={showcaseList[1].src} alt={`${project.title} — screen 2`} fill style={{ objectFit: "cover" }} sizes="90vw" /></div></div>
+              )}
+              <div className="cs-cap mono"><span style={{ color: "var(--lime)", whiteSpace: "nowrap" }}>Fig. 02</span><span>{showcaseList[1].caption}</span></div>
+            </div>
+          </section>
 
-                  <div className="fs-display more-row-name">{p.title}</div>
-                  <div className="more-row-desc">{p.description}</div>
-                  <span className="more-row-arrow" aria-hidden="true">→</span>
-                </Link>
-              );
-            })}
-          </div>
+          {/* ── 03 More flows / Design system ── */}
+          <section className="cs-sec">
+            <Head num="03" title={flowsLabel} />
+            <p data-reveal style={{ fontSize: 17, lineHeight: 1.75, color: "var(--muted)", maxWidth: 640, margin: "0 0 40px" }}>
+              {isDesignSystem
+                ? "A cohesive design system was established to ensure consistency across every screen — covering typography scales, color tokens, spacing rules, and reusable component patterns."
+                : "A selection of additional screens showcasing the depth of the product experience — from edge cases to secondary flows that round out the full user journey."}
+            </p>
+            <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+              {([
+                { card: project.processImages?.[0], scrollSrc: project.moreFlowsImage1 },
+                { card: project.processImages?.[1], scrollSrc: project.moreFlowsImage2 },
+              ]).map(({ card, scrollSrc }, ci) => (
+                <div key={ci} data-reveal className="ds-card" style={{ flex: "1 1 calc(50% - 8px)", minWidth: 280, borderRadius: "var(--radius)", overflow: "hidden", position: "relative", background: "var(--surface)", border: "1px solid var(--line)", display: scrollSrc || card ? "block" : "grid", placeItems: "center" }}>
+                  {scrollSrc ? (
+                    <div className="ve-scroll" style={project.id === "addicto" || project.id === "repmirror" || ci === 0 || project.id === "dexcimal"
+                      ? { width: "100%", height: "100%", overflow: "hidden" }
+                      : { width: "100%", height: "100%", overflowY: "auto", overflowX: "hidden", padding: 20, boxSizing: "border-box" }}>
+                      <Image
+                        src={scrollSrc} alt={`${project.title} — ${flowsLabel} ${ci + 1}`} width={0} height={0} sizes="(max-width: 768px) 100vw, 45vw"
+                        style={project.id === "addicto" || project.id === "repmirror"
+                          ? { width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block" }
+                          : ci === 0
+                          ? { width: "100%", height: "100%", objectFit: "cover", objectPosition: project.id === "dexcimal" ? "center" : "center 100%", display: "block" }
+                          : project.id === "dexcimal"
+                            ? { width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block" }
+                            : { width: "100%", height: "auto", display: "block" }}
+                      />
+                    </div>
+                  ) : card ? (
+                    <Image src={card.src} alt={`${project.title} — ${flowsLabel} ${ci + 1}`} fill style={{ objectFit: "cover" }} sizes="45vw" />
+                  ) : (
+                    <span className="mono" style={{ color: "var(--muted)" }}>{isDesignSystem ? "Design system screens coming soon" : "Additional screens coming soon"}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="cs-cap mono" data-reveal>
+              <span style={{ color: "var(--lime)", whiteSpace: "nowrap" }}>Fig. 03</span>
+              <span>{isDesignSystem ? "A snapshot of the component library, typography scale, and color tokens used across the product." : "Additional screens highlighting the depth and consistency of the full product experience."}</span>
+            </div>
+          </section>
+
+          {/* ── 04 Outcome & Learnings ── */}
+          {project.outcome && (
+            <section className="cs-sec">
+              <div data-reveal style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "var(--radius)", padding: "clamp(28px, 5vw, 64px)", display: "grid", gap: 40 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 24, flexWrap: "wrap" }}>
+                  <div style={{ color: "var(--lime)" }}><PixelNumber value="04" cell={9} gap={2} /></div>
+                  <h2 className="display" style={{ fontSize: "clamp(32px, 4.4vw, 72px)", margin: 0, textAlign: "right" }}>Outcome &amp;<br />learnings</h2>
+                </div>
+                <p style={{ fontSize: "clamp(24px, 2.8vw, 42px)", lineHeight: 1.2, letterSpacing: "-0.03em", fontWeight: 500, margin: 0, maxWidth: 1000 }}>{project.outcome}</p>
+              </div>
+            </section>
+          )}
+
+          {/* ── More projects ── */}
+          <section className="cs-sec" style={{ paddingBottom: "clamp(72px, 12vh, 128px)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 32 }} data-reveal>
+              <h2 className="display" style={{ fontSize: "clamp(36px, 5vw, 84px)", margin: 0 }}>More projects</h2>
+              <span className="mono" style={{ color: "var(--muted)" }}>[{pad2(projects.length - 1)}]</span>
+            </div>
+            <MoreProjects current={project.id} />
+          </section>
         </div>
 
-        {/* ── 7. CLOSING CTA ───────────────────────────────────────── */}
-        <CTA
-          lines={[["Got", "a", "project"], ["in", "mind?"]]}
-          circleWord="mind?"
+        <LetsTalk
+          lines={["Got a project", "in mind?"]}
           description="Let's talk about what you're building. I'd love to be a part of it."
+          label="Contact"
         />
       </main>
-
       <Footer />
-    </>
+    </div>
   );
 }
