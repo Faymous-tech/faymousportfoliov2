@@ -7,6 +7,7 @@ import WorkSlider from "@/components/home/WorkSlider";
 import Process from "@/components/home/Process";
 import About from "@/components/home/About";
 import LetsTalk from "@/components/home/LetsTalk";
+import HashScroll from "@/components/home/HashScroll";
 
 export default function Home() {
   return (
@@ -22,6 +23,7 @@ export default function Home() {
         <LetsTalk />
       </main>
       <Footer />
+      <HashScroll />
     </>
   );
 }

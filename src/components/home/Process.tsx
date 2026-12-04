@@ -24,21 +24,26 @@ export default function Process() {
   useEffect(() => {
     const el = root.current!, pn = panel.current!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const H = 40; // slab height in StackCube
+    const H = 40;        // slab height in StackCube
+    const TOP = 330, BOT = 330, PILE = 26, SMALL = 0.42; // edge stacks (cube-local px)
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
     const apply = (p: number) => {
       // m: 0 = assembled cube, 1 = focus mode (one slab centred, the rest pushed out of frame).
       // The cube opens on the way into step 1 and reassembles for step 6 (Handoff).
-      const m = smooth((p + 0.6) / 0.45) * (1 - smooth((p - (N - 2) - 0.3) / 0.45));
-      // focus snaps: each slab holds the centre for most of its step; the handover is quick
-      const k = Math.floor(Math.min(p, N - 2)), fr = Math.min(p, N - 2) - k;
-      const f = k + smooth((fr - 0.38) / 0.24);
+      // Opens gently over the last card-length before Research, reassembles for Handoff.
+      const m = smooth((p + 1.1) / 1.0) * (1 - smooth((p - (N - 2) - 0.2) / 0.7));
+      // focus snaps: each slab holds the centre for most of its step; the handover is unhurried
+      const k = Math.floor(Math.min(Math.max(p, 0), N - 2)), fr = Math.min(Math.max(p, 0), N - 2) - k;
+      const f = k + smooth((fr - 0.3) / 0.4);
       pn.querySelectorAll<HTMLElement>("[data-slab]").forEach((slab) => {
         const i = Number(slab.dataset.slab);
-        const d = i - f, ad = Math.abs(d);
-        const yF = d * 150 + Math.sign(d) * smooth(ad) * 380;   // neighbours fly up / down and out
-        const sF = 1 + 0.38 * (1 - smooth(ad));                  // focused slab grows
-        const oF = 1 - smooth(ad * 2.2);
+        const d = i - f, ad = Math.abs(d), t = smooth(ad);
+        // Finished slabs shrink and stack at the top (slab 1 highest); upcoming ones stack at the bottom.
+        const yStackTop = -TOP + i * PILE;
+        const yStackBot = BOT - (N - 1 - i) * PILE;
+        const yF = d < 0 ? lerp(0, yStackTop, t) : lerp(0, yStackBot, t);
+        const sF = lerp(1.32, SMALL, t);
+        const oF = lerp(1, 0.78, t);
         const y = lerp((i - (N - 1) / 2) * H, yF, m);
         slab.style.transform = `translateY(${y.toFixed(1)}px) scale3d(${lerp(1, sF, m).toFixed(3)}, ${lerp(1, sF, m).toFixed(3)}, ${lerp(1, sF, m).toFixed(3)})`;
         slab.style.setProperty("--o", lerp(1, oF, m).toFixed(3));
@@ -50,7 +55,7 @@ export default function Process() {
       el.style.setProperty("--rail", `${((pc / (N - 1)) * 100).toFixed(2)}%`);
       setActive(Math.min(N - 1, Math.max(0, Math.round(p))));
     };
-    apply(reduce ? 2 : -1);
+    apply(reduce ? 2 : -1.2);
     if (reduce) return;
 
     // Position along the steps = where the viewport's middle line falls between step-card centres.
@@ -58,7 +63,7 @@ export default function Process() {
     const target = () => {
       const L = window.innerHeight * (window.innerWidth < 960 ? 0.74 : 0.5); // phones: below the sticky panel
       const c = cards.map((n) => { const r = n.getBoundingClientRect(); return r.top + r.height / 2; });
-      if (L <= c[0]) return Math.max(-1, (L - c[0]) / (c[1] - c[0]));
+      if (L <= c[0]) return Math.max(-1.2, (L - c[0]) / (c[1] - c[0]));
       for (let i = 0; i < c.length - 1; i++) if (L < c[i + 1]) return i + (L - c[i]) / (c[i + 1] - c[i]);
       return N - 1;
     };
@@ -67,7 +72,7 @@ export default function Process() {
     const tick = () => {
       const t = target();
       if (Math.abs(t - cur) < 0.0005) return;
-      cur += (t - cur) * 0.14;
+      cur += (t - cur) * 0.08;
       apply(cur);
     };
     gsap.ticker.add(tick);
@@ -116,6 +121,10 @@ export default function Process() {
           .pr-rail { left: 7px; }
           .pr-step { padding: 22px 20px; }
           .pr-row { grid-template-columns: 72px 1fr; }
+        }
+        @media (min-width: 600px) and (max-width: 960px) {
+          .pr-panel { height: 480px; }
+          .pr-cube { --cube-scale: 0.56; }
         }
       `}</style>
 

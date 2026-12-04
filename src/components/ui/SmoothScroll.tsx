@@ -31,13 +31,14 @@ export default function SmoothScroll() {
       const el = document.querySelector(url.hash);
       if (!el) return;
       e.preventDefault();
-      lenis.scrollTo(el as HTMLElement, { offset: 0 });
+      e.stopPropagation();
+      lenis.scrollTo(el as HTMLElement, { offset: 0, duration: 1.4 });
       history.replaceState(null, "", url.hash);
     };
-    document.addEventListener("click", onClick);
+    window.addEventListener("click", onClick, true);
 
     return () => {
-      document.removeEventListener("click", onClick);
+      window.removeEventListener("click", onClick, true);
       gsap.ticker.remove(tick);
       lenis.destroy();
       delete (window as unknown as { __lenis?: Lenis }).__lenis;

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PixelNumber from "@/components/ui/PixelNumber";
+import ArrowShot from "@/components/home/ArrowShot";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,7 +48,8 @@ export default function About() {
             <span className="mask"><span>by night.</span></span>
           </h2>
           <p className="ab-text ab-text">
-            {BIO.split(" ").map((w, i) => <span key={i} className="ab-w">{w} </span>)}
+            {BIO.split(" ").map((w, i, all) => <span key={i} className="ab-w">{w}{i < all.length - 1 ? " " : ""}</span>)}
+            <ArrowShot />
           </p>
           <a href="/about" className="btn btn-ghost" style={{ alignSelf: "flex-start" }}>More about me <span className="disc" aria-hidden="true">↗</span></a>
         </div>
