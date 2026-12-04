@@ -82,8 +82,7 @@ function MoreProjects({ current }: { current: string }) {
    oversized timeframe and chip rows, instead of a plain label/value list. */
 function SpecSheet({ project, index }: { project: (typeof projects)[number]; index: number }) {
   const t = projectTheme(project.id);
-  const timeframe = "16 days";
-  const [num, unit] = [timeframe.split(" ")[0], timeframe.split(" ").slice(1).join(" ")];
+  const [num, unit] = project.duration ? [project.duration.split(" ")[0], project.duration.split(" ").slice(1).join(" ")] : ["", ""];
   const tools = (project.tools ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const cats = project.category.split("·").map((x) => x.trim());
   const code = project.title.toUpperCase().split("").map((c) => c.charCodeAt(0));
@@ -119,17 +118,20 @@ function SpecSheet({ project, index }: { project: (typeof projects)[number]; ind
       </div>
 
       <div className="spec-grid">
-        <div className="bl" style={cell}>
+        <div className={project.duration ? "bl" : undefined} style={project.duration ? cell : { ...cell, gridColumn: "1 / -1" }}>
           <span className="mono" style={{ color: "var(--muted)" }}>Year</span>
           <span style={{ color: t.bg }}><PixelNumber value={project.year} cell={6} gap={1.5} /></span>
         </div>
-        <div style={cell}>
-          <span className="mono" style={{ color: "var(--muted)" }}>Timeframe</span>
-          <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-            <span className="display" style={{ fontSize: 50, lineHeight: 0.8 }}>{num}</span>
-            <span className="mono" style={{ color: "var(--text)" }}>{unit}</span>
-          </span>
-        </div>
+        {project.duration && (
+          <div style={cell}>
+            <span className="mono" style={{ color: "var(--muted)" }}>Timeframe</span>
+            <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+              <span className="display" style={{ fontSize: 50, lineHeight: 0.8 }}>{num}</span>
+              <span className="mono" style={{ color: "var(--text)" }}>{unit}</span>
+            </span>
+            {project.durationNote && <span className="mono" style={{ color: "var(--muted)", fontSize: 11 }}>{project.durationNote}</span>}
+          </div>
+        )}
         <div style={{ ...cell, gridColumn: "1 / -1", flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <span className="mono" style={{ color: "var(--muted)" }}>Role</span>
           <span style={{ fontSize: 18, fontWeight: 500, letterSpacing: "-0.01em" }}>{project.role ?? "UI/UX Designer"}</span>
@@ -164,12 +166,15 @@ export default function CaseStudyPage() {
     if (!root.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
       gsap.fromTo(".cs-title > span", { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: "expo.out", stagger: 0.08, delay: 0.1 });
-      gsap.fromTo(".cs-hero-img", { y: 80, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 1.4, ease: "expo.out", delay: 0.25 });
+      gsap.fromTo(".cs-hero-img", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.4, ease: "power2.out", delay: 0.25 });
       gsap.to(".cs-water", { xPercent: -12, ease: "none", scrollTrigger: { trigger: ".cs-hero", start: "top top", end: "bottom top", scrub: true } });
       gsap.to(".cs-hero-img", { yPercent: -8, ease: "none", scrollTrigger: { trigger: ".cs-hero", start: "top top", end: "bottom top", scrub: true } });
+      // Soft, once-only reveals: slow ease, small travel, never re-hidden when scrolling back
+      gsap.set("[data-reveal]", { opacity: 0, y: 24 });
       ScrollTrigger.batch("[data-reveal]", {
-        start: "top 88%",
-        onEnter: (els) => gsap.fromTo(els, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "expo.out", stagger: 0.08, overwrite: true }),
+        start: "top 92%",
+        once: true,
+        onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 1.3, ease: "power1.out", stagger: 0.15, overwrite: true }),
       });
     }, root);
     return () => ctx.revert();

@@ -9,6 +9,10 @@ export type Project = {
   color: string
   role?: string
   timeline?: string
+  /** Real project duration for the spec sheet, e.g. "10 months". Leave out if unknown. */
+  duration?: string
+  /** Optional dates shown under the duration. */
+  durationNote?: string
   tools?: string
   problem?: string
   solution?: string
@@ -62,6 +66,8 @@ export const projects: Project[] = [
     color: "#378ADD",
     role: "UI/UX Designer",
     timeline: "2023–2024",
+    duration: "10 months",
+    durationNote: "Dec 2023 – Sep 2024",
     tools: "Figma, FigJam",
     researchImage: "/images/nanaade/nanaade-research-board.png",
     researchVideo: "/images/nanaade/nanaade-research-assets.mp4",
@@ -78,7 +84,7 @@ export const projects: Project[] = [
       "Skill assessment and career matching required a delicate balance — the system needed to feel encouraging rather than evaluative. Gamified progress tracking and milestone celebrations were woven into the experience to keep users motivated through longer-term skill-building journeys.",
       "The final design system was built to scale across multiple African markets with different languages and opportunity landscapes, while maintaining a single coherent product identity that felt personal and locally relevant rather than generic and global.",
     ],
-    outcome: "Increased user retention by 43% through improved navigation and a more guided onboarding experience.",
+    outcome: "Turned job listings into guided career pathways, with readiness tracking, suggested next steps and milestone progress, for a platform now live with 100+ active users.",
     showcaseImages: [],
   },
   {
