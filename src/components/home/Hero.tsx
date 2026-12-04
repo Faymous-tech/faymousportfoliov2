@@ -24,6 +24,8 @@ export default function Hero() {
         .fromTo(".h-field", { opacity: 0 }, { opacity: 1, duration: 1.6, ease: "power2.out" }, 0)
         .fromTo(".h-word > span", { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: "expo.out", stagger: 0.08 }, 0.05)
         .fromTo(".h-cube", { scale: 0.3, opacity: 0, rotate: -25 }, { scale: 1, opacity: 1, rotate: 0, duration: 1.3, ease: "expo.out" }, 0.2)
+        .fromTo(".h-aside-in", { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.12 }, 0.55)
+        .fromTo(".h-wave", { rotate: 0 }, { keyframes: [{ rotate: 14, duration: 0.14 }, { rotate: -10, duration: 0.14 }, { rotate: 12, duration: 0.14 }, { rotate: -6, duration: 0.14 }, { rotate: 0, duration: 0.2 }], ease: "sine.inOut" }, 1.25)
         .fromTo(".h-line > span", { yPercent: 110 }, { yPercent: 0, duration: 1, ease: "expo.out", stagger: 0.07 }, 0.45)
         .fromTo(".h-fade", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.06 }, 0.7);
 
@@ -49,11 +51,22 @@ export default function Hero() {
         .h-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 60% 45% at 50% 38%, rgba(11,19,17,0.55), rgba(11,19,17,0) 70%), linear-gradient(to top, var(--bg) 8%, rgba(11,19,17,0) 45%); }
         .h-mark { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 32px); margin-top: clamp(24px, 8vh, 110px); }
         .h-word { font-size: clamp(40px, 6.9vw, 124px); }
+        .h-left, .h-right { display: flex; flex-direction: column; }
+        .h-left { align-items: flex-end; }
+        .h-right { align-items: flex-start; }
+        .h-block { background: var(--lime); color: var(--on-lime); padding: 0.06em 0.1em 0; margin: 0 -0.1em; }
+        .h-aside { display: block; overflow: hidden; font-family: var(--font-sans); font-weight: 400; font-size: clamp(18px, 2vw, 34px); letter-spacing: -0.02em; line-height: 1.2; color: var(--muted); margin-top: 0.35em; }
+        .h-aside-in { display: inline-block; }
+        .h-hi .h-wave { color: var(--lime); display: inline-block; transform-origin: 30% 80%; }
+        .h-aside-mob { display: none; }
         .h-bottom { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-top: 48px; }
         .h-right-col { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; text-align: right; }
         @media (max-width: 860px) {
           .h-mark { flex-direction: column; gap: 10px; margin-top: 24px; }
           .h-word { font-size: clamp(40px, 13.4vw, 96px); }
+          .h-left, .h-right { align-items: center; }
+          .h-aside-desk { display: none; }
+          .h-aside-mob { display: inline; }
           .h-bottom { grid-template-columns: 1fr; }
           .h-right-col { align-items: flex-start; text-align: left; }
           .h-field { inset: 0 0 34% 0; }
@@ -65,10 +78,18 @@ export default function Hero() {
 
       <div className="hero-in px">
         {/* Wordmark: FAYMOUS [box of work] AISIDA */}
-        <div className="h-mark" aria-label="Faymous Aisida" role="img">
-          <div className="h-left"><span className="mask h-word display" aria-hidden="true"><span data-in>Faymous</span></span></div>
+        <div className="h-mark" aria-label="Faymous Aisida says hi" role="img">
+          <div className="h-left">
+            <span className="mask h-word display" aria-hidden="true"><span data-in className="h-block">Faymous</span></span>
+            <span className="h-aside h-says h-aside-desk" aria-hidden="true"><span className="h-aside-in">says</span></span>
+          </div>
           <div className="h-cube-wrap"><div className="h-cube" data-in><Cube /></div></div>
-          <div className="h-right"><span className="mask h-word display" aria-hidden="true"><span data-in>Aisida</span></span></div>
+          <div className="h-right">
+            <span className="mask h-word display" aria-hidden="true"><span data-in>Aisida</span></span>
+            <span className="h-aside h-hi" aria-hidden="true">
+              <span className="h-aside-in"><span className="h-aside-mob">says </span><span className="h-wave">hi</span></span>
+            </span>
+          </div>
         </div>
 
         <div className="h-bottom">
