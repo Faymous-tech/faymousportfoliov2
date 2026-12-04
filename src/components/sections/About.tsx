@@ -8,18 +8,16 @@ export default function About() {
   useEffect(() => {
     const el = innerRef.current;
     if (!el) return;
-
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          el.style.opacity   = "1";
+          el.style.opacity = "1";
           el.style.transform = "translateY(0)";
           observer.unobserve(el);
         }
       },
       { threshold: 0.1 }
     );
-
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -27,109 +25,40 @@ export default function About() {
   return (
     <>
       <style>{`
-        .about-section {
-          padding: 120px 80px;
-        }
-        @media (min-width: 768px) and (max-width: 1023px) {
-          .about-section { padding: 120px 48px; }
-        }
-        @media (max-width: 767px) {
-          .about-section { padding: 80px 24px; }
-        }
+        .about-section { padding-top: 120px; padding-bottom: 120px; }
+        @media (max-width: 767px) { .about-section { padding-top: 80px; padding-bottom: 80px; } }
 
-        .about-columns {
-          display: flex;
-          align-items: flex-start;
-          gap: 80px;
-        }
-        .about-left  { flex: 0 0 40%; }
-        .about-right { flex: 1; }
+        .about-columns { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 40px 72px; }
+        .about-left  { flex: 1 1 520px; min-width: 0; }
+        .about-right { flex: 1 1 380px; min-width: 0; }
 
-        @media (max-width: 767px) {
-          .about-columns {
-            flex-direction: column;
-            gap: 32px;
-          }
-          .about-left, .about-right { flex: none; width: 100%; }
-        }
-
-        .about-pill {
-          display: inline-block;
-          border: 1px solid rgba(10,10,10,0.25);
-          border-radius: 999px;
-          padding: 8px 20px;
-          font-family: var(--font-display);
-          font-weight: 400;
-          font-size: 13px;
-          color: #0A0A0A;
-          text-decoration: none;
-          transition: background 0.3s ease, color 0.3s ease;
-        }
-        .about-pill:hover {
-          background: #0A0A0A;
-          color: #F5F2EB;
-        }
+        .about-star { position: absolute; z-index: 0; top: -150px; right: -110px; width: 330px; height: 330px; pointer-events: none; }
+        @media (max-width: 767px) { .about-star { top: -96px; right: -64px; width: 176px; height: 176px; } }
       `}</style>
 
-      <section
-        id="about"
-        className="about-section"
-        style={{ backgroundColor: "#D4CABA" }}
-      >
+      <section id="about" className="about-section section-px" style={{ position: "relative", overflow: "hidden", backgroundColor: "var(--lime)", color: "var(--ink)" }}>
+        <svg className="fs-spin-60 about-star" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 0C53 34 66 47 100 50C66 53 53 66 50 100C47 66 34 53 0 50C34 47 47 34 50 0Z" fill="#141414" />
+        </svg>
+
         {/* Fade-up wrapper */}
         <div
           ref={innerRef}
-          style={{
-            opacity:    0,
-            transform:  "translateY(30px)",
-            transition: "opacity 0.6s ease-out, transform 0.6s ease-out",
-          }}
+          data-reveal
+          style={{ position: "relative", zIndex: 1, opacity: 0, transform: "translateY(30px)", transition: "opacity 0.6s ease-out, transform 0.6s ease-out" }}
         >
           <div className="about-columns">
-
             {/* ── Left column ── */}
             <div className="about-left">
-              <p
-                style={{
-                  fontFamily:    "var(--font-display)",
-                  fontWeight:    400,
-                  fontSize:      "11px",
-                  color:         "rgba(10,10,10,0.45)",
-                  letterSpacing: "0.15em",
-                  textTransform: "uppercase",
-                  marginBottom:  "20px",
-                }}
-              >
-                About
-              </p>
-              <h2
-                style={{
-                  fontFamily:  "var(--font-display)",
-                  fontWeight:  700,
-                  fontSize:    "clamp(32px, 4vw, 48px)",
-                  color:       "#0A0A0A",
-                  lineHeight:  1.15,
-                  maxWidth:    "420px",
-                  margin:      0,
-                }}
-              >
+              <p className="fs-mono" style={{ margin: "0 0 20px", fontSize: "13px" }}>About</p>
+              <h2 className="fs-display" style={{ fontSize: "clamp(52px, 7.4vw, 112px)", margin: 0, textTransform: "uppercase" }}>
                 Designer by day, The Green Arrow by night.
               </h2>
             </div>
 
             {/* ── Right column ── */}
             <div className="about-right">
-              <p
-                style={{
-                  fontFamily:  "var(--font-display)",
-                  fontWeight:  300,
-                  fontSize:    "17px",
-                  color:       "rgba(10,10,10,0.65)",
-                  lineHeight:  1.8,
-                  maxWidth:    "540px",
-                  margin:      0,
-                }}
-              >
+              <p style={{ fontSize: "19px", lineHeight: 1.55, maxWidth: "520px", margin: 0 }}>
                 I&apos;m Faymous, a UI/UX designer from Lagos. I spend my days
                 turning complex problems into clean, intuitive digital
                 experiences — and my nights wondering how to make them even
@@ -137,15 +66,10 @@ export default function About() {
                 and keeping watch over my city.
               </p>
 
-              <a
-                href="/about"
-                className="about-pill"
-                style={{ marginTop: "32px" }}
-              >
-                More about me →
+              <a href="/about" className="fs-btn fs-btn-secondary" style={{ marginTop: "32px" }}>
+                More about me <span aria-hidden="true">→</span>
               </a>
             </div>
-
           </div>
         </div>
       </section>

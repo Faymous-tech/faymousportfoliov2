@@ -8,15 +8,9 @@ import Nav from "@/components/ui/Nav";
 import Footer from "@/components/ui/Footer";
 import CTA from "@/components/sections/CTA";
 import { projects } from "@/lib/projects";
+import { cardTheme, fig } from "@/lib/theme";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
-
-function getTextColor(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  return 0.299 * r + 0.587 * g + 0.114 * b > 0.55 ? "#0A0A0A" : "#FFFFFF";
-}
 
 function useFadeUp(ref: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -25,7 +19,7 @@ function useFadeUp(ref: React.RefObject<HTMLDivElement | null>) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        el.style.opacity   = "1";
+        el.style.opacity = "1";
         el.style.transform = "translateY(0)";
         observer.unobserve(el);
       },
@@ -37,20 +31,26 @@ function useFadeUp(ref: React.RefObject<HTMLDivElement | null>) {
 }
 
 const FADE: React.CSSProperties = {
-  opacity:    0,
-  transform:  "translateY(30px)",
+  opacity: 0,
+  transform: "translateY(30px)",
   transition: "opacity 0.6s ease-out, transform 0.6s ease-out",
 };
 
-const LABEL: React.CSSProperties = {
-  fontFamily:    "var(--font-display)",
-  fontWeight:    400,
-  fontSize:      "11px",
-  color:         "#6B6B6B",
-  letterSpacing: "0.12em",
-  textTransform: "uppercase",
-  marginBottom:  "28px",
-  display:       "block",
+/* Section heading: mono number + display caps title on a 1.5px ink rule (FayStudios legal-page pattern). */
+function SectionHead({ title, num, rule = true }: { title: string; num?: string; rule?: boolean }) {
+  return (
+    <div className="cs-head" style={{ borderTop: rule ? "1.5px solid var(--ink)" : "none" }}>
+      <h2 className="fs-display cs-section-title">{title.toUpperCase()}</h2>
+      {num && <span className="fs-mono" style={{ fontSize: "13px", color: "var(--red-deep)" }}>{num}</span>}
+    </div>
+  );
+}
+
+const FRAME: React.CSSProperties = {
+  background: "var(--white)",
+  borderRadius: "var(--radius-card)",
+  padding: "10px",
+  boxShadow: "var(--shadow-panel)",
 };
 
 // ── Page ───────────────────────────────────────────────────────────────────
@@ -60,7 +60,7 @@ export default function CaseStudyPage() {
   const id      = Array.isArray(params.id) ? params.id[0] : (params.id ?? "");
   const index   = projects.findIndex((p) => p.id === id);
   const project = projects[index];
-  const next    = projects[(index + 1) % projects.length];
+  const theme   = cardTheme(Math.max(index, 0));
 
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
 
@@ -79,7 +79,6 @@ export default function CaseStudyPage() {
   useFadeUp(outcomeRef);
   useFadeUp(moreRef);
 
-  // Individual fade-up for each showcase block
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
     showcaseRefs.current.forEach((el) => {
@@ -87,7 +86,7 @@ export default function CaseStudyPage() {
       const obs = new IntersectionObserver(
         ([entry]) => {
           if (!entry.isIntersecting) return;
-          el.style.opacity   = "1";
+          el.style.opacity = "1";
           el.style.transform = "translateY(0)";
           obs.unobserve(el);
         },
@@ -102,11 +101,9 @@ export default function CaseStudyPage() {
   if (!project) {
     return (
       <>
-        <Nav />
-        <main style={{ padding: "200px 80px", backgroundColor: "#F5F2EB", minHeight: "100vh" }}>
-          <p style={{ fontFamily: "var(--font-display)", fontSize: "18px", color: "#6B6B6B" }}>
-            Project not found.
-          </p>
+        <Nav solid />
+        <main style={{ padding: "200px var(--section-px)", backgroundColor: "var(--cream)", minHeight: "100vh" }}>
+          <p style={{ fontSize: "18px", color: "var(--text-muted)" }}>Project not found.</p>
         </main>
         <Footer />
       </>
@@ -116,237 +113,130 @@ export default function CaseStudyPage() {
   const showcaseList =
     project.showcaseImages && project.showcaseImages.length > 0
       ? project.showcaseImages
-      : [0, 1, 2].map(() => ({
-          src:     project.heroImage,
-          caption: `Selected screen from the ${project.title} experience.`,
-        }));
+      : [0, 1, 2].map(() => ({ src: project.heroImage, caption: `Selected screen from the ${project.title} experience.` }));
 
   const otherProjects = projects.filter((p) => p.id !== project.id);
 
   return (
     <>
       <style>{`
-        .cs-px { padding-left: 80px; padding-right: 80px; }
-        @media (min-width: 768px) and (max-width: 1023px) { .cs-px { padding-left: 48px; padding-right: 48px; } }
-        @media (max-width: 767px)  { .cs-px { padding-left: 24px; padding-right: 24px; } }
+        .cs-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 72px; align-items: start; }
+        @media (max-width: 767px) { .cs-two-col { grid-template-columns: 1fr; gap: 40px; } }
 
-        /* Shared two-column grid — used by both section 2 and 3 so columns align vertically */
-        .cs-two-col {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 48px;
-          align-items: start;
-        }
-        @media (max-width: 767px) {
-          .cs-two-col { grid-template-columns: 1fr; gap: 40px; }
-        }
+        .cs-story-meta { position: sticky; top: 112px; }
+        @media (max-width: 767px) { .cs-story-meta { position: static; } }
 
-        /* Sticky metadata — position only, sizing comes from the shared grid */
-        .cs-story-meta {
-          position: sticky;
-          top: 140px;
-        }
-        @media (max-width: 767px) {
-          .cs-story-meta { position: static; }
-        }
+        .cs-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 28px; margin-bottom: 36px; }
+        .cs-section-title { font-size: clamp(44px, 6vw, 88px); margin: 0; }
+
+        .cs-title { font-size: clamp(64px, 11vw, 168px); line-height: 0.85; margin: 0; text-transform: uppercase; }
+        .cs-hero-star { position: absolute; z-index: 0; top: 170px; right: -80px; width: 340px; height: 340px; pointer-events: none; opacity: 0.9; }
+        @media (max-width: 767px) { .cs-hero-star { top: 186px; right: -46px; width: 104px; height: 104px; } }
+
+        .cs-back { position: relative; color: inherit; text-decoration: none; }
+        .cs-back::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 200ms cubic-bezier(.3,.7,.4,1); }
+        .cs-back:hover::after, .cs-back:focus-visible::after { transform: scaleX(1); }
 
         /* More-projects list row */
-        .more-row {
-          display: flex;
-          align-items: center;
-          gap: 24px;
-          padding: 32px 0;
-          text-decoration: none;
-          cursor: pointer;
-          position: relative;
-          z-index: 1;
-          transition: background 0.2s ease;
-        }
-        .more-row:hover { background: rgba(10,10,10,0.02); z-index: 10; }
+        .more-row { display: flex; align-items: center; gap: 24px; padding: 28px 0; text-decoration: none; color: var(--ink); cursor: pointer; position: relative; z-index: 1; }
+        .more-row:hover { z-index: 10; }
+        .more-row:hover .more-row-name { color: var(--cobalt); }
         .more-row-arrow { display: none; }
-
-        .more-row-name {
-          font-family: var(--font-display);
-          font-weight: 700;
-          font-size: 28px;
-          color: #0A0A0A;
-          flex-shrink: 0;
-        }
-        .more-row-desc {
-          font-family: var(--font-display);
-          font-weight: 300;
-          font-size: 16px;
-          color: #6B6B6B;
-          margin-left: auto;
-          text-align: right;
-          line-height: 1.5;
-          max-width: 480px;
-        }
-
+        .more-row-name { font-size: clamp(40px, 5vw, 72px); line-height: 0.9; flex-shrink: 0; text-transform: uppercase; transition: color 180ms ease; }
+        .more-row-desc { font-size: 16px; color: var(--text-muted); margin-left: auto; text-align: right; line-height: 1.5; max-width: 460px; }
         @media (max-width: 767px) {
-          .more-row-name { font-size: 20px; }
+          .more-row-name { font-size: 40px; }
           .more-row-desc { display: none; }
-          .more-row-arrow { display: block; margin-left: auto; flex-shrink: 0; font-size: 22px; color: #0A0A0A; }
+          .more-row-arrow { display: block; margin-left: auto; flex-shrink: 0; font-size: 24px; }
         }
 
-        /* Showcase caption row */
-        .cs-caption { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+        .cs-caption { display: flex; align-items: baseline; gap: 14px; margin-top: 16px; color: var(--text-subtle); }
 
-        /* Design system / More flows half-cards */
         .ds-card { height: 700px; }
         @media (max-width: 767px) { .ds-card { height: 300px; } }
 
-        /* Scrollable visual explorations container */
-        .ve-scroll {
-          scrollbar-width: thin;
-          scrollbar-color: rgba(10,10,10,0.2) transparent;
-        }
+        .ve-scroll { scrollbar-width: thin; scrollbar-color: rgba(20,20,20,0.25) transparent; }
         .ve-scroll::-webkit-scrollbar { width: 4px; }
-        .ve-scroll::-webkit-scrollbar-track { background: transparent; }
-        .ve-scroll::-webkit-scrollbar-thumb { background: rgba(10,10,10,0.2); border-radius: 2px; }
-        .ve-scroll-x { scrollbar-width: thin; scrollbar-color: rgba(10,10,10,0.2) transparent; }
+        .ve-scroll::-webkit-scrollbar-thumb { background: rgba(20,20,20,0.25); border-radius: 2px; }
+        .ve-scroll-x { scrollbar-width: thin; scrollbar-color: rgba(20,20,20,0.25) transparent; }
         .ve-scroll-x::-webkit-scrollbar { height: 4px; }
-        .ve-scroll-x::-webkit-scrollbar-track { background: transparent; }
-        .ve-scroll-x::-webkit-scrollbar-thumb { background: rgba(10,10,10,0.2); border-radius: 2px; }
+        .ve-scroll-x::-webkit-scrollbar-thumb { background: rgba(20,20,20,0.25); border-radius: 2px; }
         @media (max-width: 767px) {
           .research-grid { grid-template-columns: 1fr !important; gap: 28px !important; }
           .research-grid > p { order: 2; }
         }
+        @media (prefers-reduced-motion: reduce) { .cs-back::after { transition: none; } }
       `}</style>
 
-      <Nav />
+      <Nav solid />
 
-      {/* Thin rule pinned directly below the fixed nav bar — case study only */}
-      <div
-        style={{
-          position:        "fixed",
-          top:             "64px",
-          left:            0,
-          right:           0,
-          height:          "1px",
-          backgroundColor: "rgba(10,10,10,0.1)",
-          zIndex:          49,
-        }}
-      />
+      <main id="top" style={{ backgroundColor: "var(--cream)", minHeight: "100vh" }}>
 
-      <main style={{ backgroundColor: "#F5F2EB", minHeight: "100vh" }}>
+        {/* ── 1. HERO — band in the project's card colour, image overlapping its bottom edge ── */}
+        <section style={{ position: "relative", overflow: "hidden", backgroundColor: theme.bg, color: theme.text }} className={theme.text === "#F2F1ED" ? "on-dark" : undefined}>
+          <svg className="fs-spin-60 cs-hero-star" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M50 0C53 34 66 47 100 50C66 53 53 66 50 100C47 66 34 53 0 50C34 47 47 34 50 0Z" fill={theme.title} />
+          </svg>
 
-        {/* ── 1. HERO ──────────────────────────────────────────────── */}
-        <div
-          ref={heroRef}
-          className="cs-px"
-          style={{ ...FADE, paddingTop: "160px", paddingBottom: "64px" }}
-        >
-          <h1
-            style={{
-              fontFamily:    "var(--font-display)",
-              fontWeight:    700,
-              fontSize:      "clamp(56px, 8vw, 96px)",
-              color:         "#0A0A0A",
-              lineHeight:    1.05,
-              letterSpacing: "-0.02em",
-              margin:        0,
-            }}
-          >
-            {project.title}
-          </h1>
+          <div ref={heroRef} className="section-px" data-reveal style={{ ...FADE, position: "relative", zIndex: 1, paddingTop: "128px", paddingBottom: "56px", display: "flex", flexDirection: "column", gap: "28px" }}>
+            <div className="fs-mono" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "12px", fontSize: "13px" }}>
+              <Link href="/#work" className="cs-back">← Back to work</Link>
+              <span>{fig(index)} / {project.category} · {project.year}</span>
+            </div>
 
-          <p
-            style={{
-              fontFamily:  "var(--font-display)",
-              fontWeight:  400,
-              fontSize:    "clamp(28px, 4vw, 44px)",
-              color:       "#0A0A0A",
-              lineHeight:  1.25,
-              maxWidth:    "820px",
-              marginTop:   "64px",
-              marginBottom: 0,
-            }}
-          >
-            {project.description}
-          </p>
+            <h1 className="fs-display cs-title" style={{ color: theme.title }}>{project.title}</h1>
 
-          {/* Hero image */}
-          <div
-            style={{
-              marginTop:    "56px",
-              position:     "relative",
-              aspectRatio:  "16 / 9",
-              borderRadius: "16px",
-              overflow:     "hidden",
-              width:        "100%",
-            }}
-          >
-            <Image
-              src={project.heroImage}
-              alt={project.title}
-              fill
-              priority
-              style={{ objectFit: "cover" }}
-              sizes="(max-width: 768px) 100vw, 90vw"
-            />
+            <p style={{ fontSize: "clamp(22px, 2.8vw, 36px)", lineHeight: 1.25, maxWidth: "900px", margin: 0, letterSpacing: "-0.01em" }}>
+              {project.description}
+            </p>
           </div>
-        </div>
 
-        {/* ── 2. PROBLEM / SOLUTION / METADATA ─────────────────────── */}
+          {/* Hero image: white frame straddling the band and the cream page below */}
+          <div className="section-px" style={{ position: "relative", zIndex: 1, background: `linear-gradient(to bottom, ${theme.bg} 0, ${theme.bg} 55%, var(--cream) 55%, var(--cream) 100%)`, paddingBottom: "24px" }}>
+            <div style={FRAME}>
+              <div style={{ position: "relative", aspectRatio: "16 / 9", borderRadius: "20px", overflow: "hidden", width: "100%" }}>
+                <Image src={project.heroImage} alt={project.title} fill priority style={{ objectFit: "cover" }} sizes="(max-width: 768px) 100vw, 90vw" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── 2. PROBLEM / SOLUTION ─────────────────────── */}
         {(project.problem || project.solution) && (
-          <div
-            ref={problemRef}
-            className="cs-px"
-            style={{ ...FADE, paddingTop: "80px", paddingBottom: "80px" }}
-          >
+          <div ref={problemRef} className="section-px" data-reveal style={{ ...FADE, paddingTop: "80px", paddingBottom: "64px" }}>
             <div className="cs-two-col">
-
-              {/* Problem */}
               {project.problem && (
                 <div>
-                  <div style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "36px", color: "#0A0A0A", lineHeight: 1.1, marginBottom: "24px" }}>
-                    Problem
-                  </div>
-                  <p style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "16px", color: "#0A0A0A", lineHeight: 1.7, margin: 0 }}>
-                    {project.problem}
-                  </p>
+                  <SectionHead title="Problem" />
+                  <p style={{ fontSize: "19px", lineHeight: 1.6, margin: 0, color: "var(--text-muted)" }}>{project.problem}</p>
                 </div>
               )}
-
-              {/* Solution */}
               {project.solution && (
                 <div>
-                  <div style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "36px", color: "#0A0A0A", lineHeight: 1.1, marginBottom: "24px" }}>
-                    Solution
-                  </div>
-                  <p style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "16px", color: "#0A0A0A", lineHeight: 1.7, margin: 0 }}>
-                    {project.solution}
-                  </p>
+                  <SectionHead title="Solution" />
+                  <p style={{ fontSize: "19px", lineHeight: 1.6, margin: 0, color: "var(--text-muted)" }}>{project.solution}</p>
                 </div>
               )}
-
             </div>
           </div>
         )}
 
         {/* ── 3. STORY + STICKY METADATA ───────────────────────────── */}
         {project.story && project.story.length > 0 && (
-          <div
-            ref={storyRef}
-            className="cs-px"
-            style={{ ...FADE, paddingTop: "80px", paddingBottom: "80px", position: "relative" }}
-          >
+          <div ref={storyRef} className="section-px" data-reveal style={{ ...FADE, paddingTop: "64px", paddingBottom: "80px", position: "relative" }}>
             <div className="cs-two-col">
-
-              {/* Story paragraphs — max-width matches Problem column width */}
               <div style={{ maxWidth: "720px" }}>
                 {project.story.map((para, i) => (
                   <p
                     key={i}
                     style={{
-                      fontFamily:   "var(--font-display)",
-                      fontWeight:   400,
-                      fontSize:     i === 0 ? "28px" : "17px",
-                      color:        "#0A0A0A",
-                      lineHeight:   i === 0 ? 1.5 : 1.8,
-                      marginTop:    0,
-                      marginBottom: i < project.story!.length - 1 ? "40px" : 0,
+                      fontSize: i === 0 ? "clamp(22px, 2.2vw, 28px)" : "17px",
+                      fontWeight: i === 0 ? 500 : 400,
+                      color: i === 0 ? "var(--ink)" : "var(--text-muted)",
+                      lineHeight: i === 0 ? 1.4 : 1.7,
+                      letterSpacing: i === 0 ? "-0.01em" : 0,
+                      marginTop: 0,
+                      marginBottom: i < project.story!.length - 1 ? "32px" : 0,
                     }}
                   >
                     {para}
@@ -354,206 +244,120 @@ export default function CaseStudyPage() {
                 ))}
               </div>
 
-              {/* Sticky metadata — starts at same left edge as Solution column */}
+              {/* Sticky metadata in the yellow "short version" card */}
               <div className="cs-story-meta">
-                {[
-                  { label: "Year",      value: project.year },
-                  { label: "Timeframe", value: "16 days" },
-                  { label: "Tools",     value: project.tools },
-                  { label: "Category",  value: project.category },
-                ].map(({ label, value }) =>
-                  value ? (
-                    <div key={label} style={{ marginBottom: "32px" }}>
-                      <div style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "13px", color: "#6B6B6B", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "6px" }}>
-                        {label}
+                <div style={{ background: "var(--yellow)", color: "var(--ink)", borderRadius: "var(--radius-card)", padding: "28px", display: "flex", flexDirection: "column", gap: "22px" }}>
+                  {[
+                    { label: "Year",      value: project.year },
+                    { label: "Timeframe", value: "16 days" },
+                    { label: "Tools",     value: project.tools },
+                    { label: "Category",  value: project.category },
+                  ].map(({ label, value }) =>
+                    value ? (
+                      <div key={label} style={{ display: "flex", gap: "12px" }}>
+                        <span aria-hidden="true" style={{ fontWeight: 700 }}>✦</span>
+                        <div>
+                          <div className="fs-mono" style={{ marginBottom: "4px" }}>{label}</div>
+                          <div style={{ fontSize: "22px", fontWeight: 500, lineHeight: 1.2 }}>{value}</div>
+                        </div>
                       </div>
-                      <div style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "22px", color: "#0A0A0A", lineHeight: 1.2 }}>
-                        {value}
-                      </div>
-                    </div>
-                  ) : null
-                )}
+                    ) : null
+                  )}
+                </div>
               </div>
-
             </div>
           </div>
         )}
 
-        {/* ── 4a. RESEARCH ─────────────────────────────────────────── */}
-        <div
-          ref={researchRef}
-          className="cs-px"
-          style={{ ...FADE, paddingTop: "80px", paddingBottom: "80px" }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: LABEL.marginBottom }}>
-            <span style={{ ...LABEL, marginBottom: 0 }}>Research</span>
-            <span style={{ ...LABEL, marginBottom: 0 }}>01</span>
-          </div>
-          <div style={{ width: "100%", height: "1px", backgroundColor: "rgba(10,10,10,0.1)", marginBottom: "48px" }} />
+        {/* ── 4a. RESEARCH (01) ─────────────────────────────────────────── */}
+        <div ref={researchRef} className="section-px" data-reveal style={{ ...FADE, paddingTop: "80px", paddingBottom: "80px" }}>
+          <SectionHead title="Research" num="01" />
 
           <div className="research-grid" style={{ display: "grid", gridTemplateColumns: "55fr 45fr", gap: "48px", alignItems: "start" }}>
-            {/* Left — research paragraph */}
-            <p style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "17px", color: "#0A0A0A", lineHeight: 1.8, maxWidth: "560px", margin: 0 }}>
-              {project.research ?? ""}
-            </p>
+            <p style={{ fontSize: "17px", lineHeight: 1.75, maxWidth: "560px", margin: 0, color: "var(--text-muted)" }}>{project.research ?? ""}</p>
 
-            {/* Right — research video, image, or placeholder */}
             {project.researchVideo ? (
-              <div style={{ borderRadius: "16px", overflow: "hidden" }}>
-                <video
-                  src={project.researchVideo}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  style={{ width: "100%", height: "auto", display: "block" }}
-                />
+              <div style={FRAME}>
+                <div style={{ borderRadius: "20px", overflow: "hidden" }}>
+                  <video src={project.researchVideo} autoPlay loop muted playsInline style={{ width: "100%", height: "auto", display: "block" }} />
+                </div>
               </div>
             ) : project.researchImage ? (
-              <div style={{ position: "relative", aspectRatio: "4 / 3", borderRadius: "16px", overflow: "hidden" }}>
-                <Image
-                  src={project.researchImage}
-                  alt={`${project.title} — research`}
-                  fill
-                  style={{ objectFit: "cover" }}
-                  sizes="(max-width: 768px) 100vw, 45vw"
-                />
+              <div style={FRAME}>
+                <div style={{ position: "relative", aspectRatio: "4 / 3", borderRadius: "20px", overflow: "hidden" }}>
+                  <Image src={project.researchImage} alt={`${project.title} — research`} fill style={{ objectFit: "cover" }} sizes="(max-width: 768px) 100vw, 45vw" />
+                </div>
               </div>
             ) : (
-              <div
-                style={{
-                  backgroundColor: "#E8E4DC",
-                  borderRadius:    "12px",
-                  aspectRatio:     "4 / 3",
-                  display:         "flex",
-                  alignItems:      "center",
-                  justifyContent:  "center",
-                }}
-              >
-                <span style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "13px", color: "#6B6B6B" }}>
-                  Research visuals coming soon
-                </span>
+              <div style={{ backgroundColor: "var(--white)", borderRadius: "var(--radius-card)", aspectRatio: "4 / 3", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <span className="fs-mono" style={{ color: "var(--text-subtle)" }}>Research visuals coming soon</span>
               </div>
             )}
           </div>
         </div>
 
         {/* ── 4b. VISUAL EXPLORATIONS (02) ────────────────────────── */}
-        <div
-          ref={(el) => { showcaseRefs.current[0] = el; }}
-          className="cs-px"
-          style={{ ...FADE, paddingTop: "64px", paddingBottom: "64px" }}
-        >
-          {/* Label — no rule, just spacing */}
-          <span style={{ ...LABEL, marginBottom: "24px" }}>Visual explorations</span>
+        <div ref={(el) => { showcaseRefs.current[0] = el; }} className="section-px" data-reveal style={{ ...FADE, paddingTop: "64px", paddingBottom: "64px" }}>
+          <SectionHead title="Visual explorations" num="02" />
 
-          {/* Intro paragraph */}
-          <p style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "17px", color: "#0A0A0A", lineHeight: 1.8, maxWidth: "640px", marginBottom: "40px", marginTop: 0 }}>
+          <p style={{ fontSize: "17px", lineHeight: 1.75, maxWidth: "640px", marginBottom: "40px", marginTop: 0, color: "var(--text-muted)" }}>
             With a clear understanding of user needs, we moved into visual exploration — translating research insights into early interface concepts, layout structures, and interaction patterns that would define the product&apos;s look and feel.
           </p>
 
-          {/* Full-width image */}
           {project.visualExplorationsImage ? (
             project.id === "addicto" ? (
               /* Addicto — wide filmstrip: fills box height, scrolls horizontally */
-              <div style={{ position: "relative", borderRadius: "16px", overflow: "hidden", width: "100%", backgroundColor: "#E8E4DC" }}>
-                <div
-                  className="ve-scroll-x"
-                  style={{ aspectRatio: "16 / 9", overflowX: "auto", overflowY: "hidden", width: "100%", padding: "20px", boxSizing: "border-box" }}
-                >
-                  <Image
-                    src={project.visualExplorationsImage}
-                    alt={`${project.title} — visual explorations`}
-                    width={0}
-                    height={0}
-                    sizes="90vw"
-                    style={{ height: "100%", width: "auto", maxWidth: "none", display: "block" }}
-                  />
+              <div style={{ ...FRAME, padding: 0, overflow: "hidden" }}>
+                <div className="ve-scroll-x" style={{ aspectRatio: "16 / 9", overflowX: "auto", overflowY: "hidden", width: "100%", padding: "20px", boxSizing: "border-box" }}>
+                  <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="90vw" style={{ height: "100%", width: "auto", maxWidth: "none", display: "block" }} />
                 </div>
               </div>
             ) : project.id === "repmirror" ? (
-              /* RepMirror — 16:9 screens strip: flush fill, no padding, no scroll */
-              <div style={{ position: "relative", borderRadius: "16px", overflow: "hidden", width: "100%", backgroundColor: "#191919" }}>
-                <Image
-                  src={project.visualExplorationsImage}
-                  alt={`${project.title} — visual explorations`}
-                  width={0}
-                  height={0}
-                  sizes="90vw"
-                  style={{ width: "100%", height: "auto", display: "block" }}
-                />
+              /* RepMirror — 16:9 screens strip: flush fill */
+              <div style={{ ...FRAME, background: "#191919" }}>
+                <div style={{ borderRadius: "20px", overflow: "hidden" }}>
+                  <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="90vw" style={{ width: "100%", height: "auto", display: "block" }} />
+                </div>
               </div>
             ) : (
-              /* Scrollable treatment — outer clips border-radius, gradient stays fixed */
-              <div style={{ position: "relative", borderRadius: "16px", overflow: "hidden", width: "100%", backgroundColor: "#E8E4DC" }}>
-                <div
-                  className="ve-scroll"
-                  style={{ aspectRatio: "16 / 9", overflowY: "auto", overflowX: "hidden", width: "100%", padding: "20px", boxSizing: "border-box" }}
-                >
-                  <Image
-                    src={project.visualExplorationsImage}
-                    alt={`${project.title} — visual explorations`}
-                    width={0}
-                    height={0}
-                    sizes="(max-width: 768px) 100vw, 90vw"
-                    style={{ width: "100%", height: "auto", display: "block" }}
-                  />
+              /* Scrollable treatment */
+              <div style={{ ...FRAME, padding: 0, overflow: "hidden" }}>
+                <div className="ve-scroll" style={{ aspectRatio: "16 / 9", overflowY: "auto", overflowX: "hidden", width: "100%", padding: "20px", boxSizing: "border-box" }}>
+                  <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="(max-width: 768px) 100vw, 90vw" style={{ width: "100%", height: "auto", display: "block", borderRadius: "12px" }} />
                 </div>
               </div>
             )
           ) : (
-            /* Default treatment — cropped fill image */
-            <div style={{ position: "relative", aspectRatio: "16 / 9", borderRadius: "16px", overflow: "hidden", width: "100%" }}>
-              <Image
-                src={showcaseList[1].src}
-                alt={`${project.title} — screen 2`}
-                fill
-                style={{ objectFit: "cover" }}
-                sizes="(max-width: 768px) 100vw, 90vw"
-              />
+            <div style={FRAME}>
+              <div style={{ position: "relative", aspectRatio: "16 / 9", borderRadius: "20px", overflow: "hidden", width: "100%" }}>
+                <Image src={showcaseList[1].src} alt={`${project.title} — screen 2`} fill style={{ objectFit: "cover" }} sizes="(max-width: 768px) 100vw, 90vw" />
+              </div>
             </div>
           )}
 
-          {/* Number + caption */}
-          <div className="cs-caption">
-            <span style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "12px", color: "#6B6B6B" }}>02</span>
-            <span style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "13px", color: "#6B6B6B" }}>
-              {showcaseList[1].caption}
-            </span>
+          <div className="cs-caption fs-mono">
+            <span style={{ color: "var(--red-deep)", whiteSpace: "nowrap" }}>FIG. 02</span>
+            <span>{showcaseList[1].caption}</span>
           </div>
         </div>
 
         {/* ── 4c. DESIGN SYSTEM / MORE FLOWS (03) ─────────────────── */}
         {(() => {
           const isDesignSystem = !!project.processImages;
-          const label          = isDesignSystem ? "Design system" : "More flows";
-          const paragraph      = isDesignSystem
+          const label = isDesignSystem ? "Design system" : "More flows";
+          const paragraph = isDesignSystem
             ? "A cohesive design system was established to ensure consistency across every screen — covering typography scales, color tokens, spacing rules, and reusable component patterns."
             : "A selection of additional screens showcasing the depth of the product experience — from edge cases to secondary flows that round out the full user journey.";
-          const placeholderText = isDesignSystem
-            ? "Design system screens coming soon"
-            : "Additional screens coming soon";
+          const placeholderText = isDesignSystem ? "Design system screens coming soon" : "Additional screens coming soon";
           const cardA = project.processImages?.[0];
           const cardB = project.processImages?.[1];
 
           return (
-            <div
-              ref={(el) => { showcaseRefs.current[1] = el; }}
-              className="cs-px"
-              style={{ ...FADE, paddingTop: "64px", paddingBottom: "64px" }}
-            >
-              {/* Label row */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
-                <span style={{ ...LABEL, marginBottom: 0 }}>{label}</span>
-                <span style={{ ...LABEL, marginBottom: 0 }}>03</span>
-              </div>
+            <div ref={(el) => { showcaseRefs.current[1] = el; }} className="section-px" data-reveal style={{ ...FADE, paddingTop: "64px", paddingBottom: "80px" }}>
+              <SectionHead title={label} num="03" />
 
-              {/* Paragraph */}
-              <p style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "17px", color: "#0A0A0A", lineHeight: 1.8, maxWidth: "640px", marginBottom: "40px", marginTop: 0 }}>
-                {paragraph}
-              </p>
+              <p style={{ fontSize: "17px", lineHeight: 1.75, maxWidth: "640px", marginBottom: "40px", marginTop: 0, color: "var(--text-muted)" }}>{paragraph}</p>
 
-              {/* Two half-width cards */}
               <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
                 {([
                   { card: cardA, scrollSrc: project.moreFlowsImage1 },
@@ -563,15 +367,15 @@ export default function CaseStudyPage() {
                     key={ci}
                     className="ds-card"
                     style={{
-                      flex:         "1 1 calc(50% - 12px)",
-                      minWidth:     "280px",
-                      borderRadius: "16px",
-                      overflow:     "hidden",
-                      position:     "relative",
-                      backgroundColor: "#E8E4DC",
-                      height:       undefined,
-                      display:      scrollSrc || card ? "block" : "flex",
-                      alignItems:   scrollSrc || card ? undefined : "center",
+                      flex: "1 1 calc(50% - 12px)",
+                      minWidth: "280px",
+                      borderRadius: "var(--radius-card)",
+                      overflow: "hidden",
+                      position: "relative",
+                      backgroundColor: "var(--white)",
+                      boxShadow: "var(--shadow-panel)",
+                      display: scrollSrc || card ? "block" : "flex",
+                      alignItems: scrollSrc || card ? undefined : "center",
                       justifyContent: scrollSrc || card ? undefined : "center",
                     }}
                   >
@@ -602,118 +406,95 @@ export default function CaseStudyPage() {
                         />
                       </div>
                     ) : card ? (
-                      <Image
-                        src={card.src}
-                        alt={`${project.title} — ${label} ${ci + 1}`}
-                        fill
-                        style={{ objectFit: "cover" }}
-                        sizes="(max-width: 768px) 100vw, 45vw"
-                      />
+                      <Image src={card.src} alt={`${project.title} — ${label} ${ci + 1}`} fill style={{ objectFit: "cover" }} sizes="(max-width: 768px) 100vw, 45vw" />
                     ) : (
-                      <span style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: "13px", color: "#6B6B6B" }}>
-                        {placeholderText}
-                      </span>
+                      <span className="fs-mono" style={{ color: "var(--text-subtle)" }}>{placeholderText}</span>
                     )}
                   </div>
                 ))}
               </div>
 
-              {/* Context one-liner */}
-              <p style={{ fontFamily: "var(--font-display)", fontWeight: 300, fontSize: "14px", color: "#6B6B6B", maxWidth: "640px", marginTop: "24px", marginBottom: 0 }}>
-                {isDesignSystem
-                  ? "A snapshot of the component library, typography scale, and color tokens used across the product."
-                  : "Additional screens highlighting the depth and consistency of the full product experience."}
-              </p>
+              <div className="cs-caption fs-mono">
+                <span style={{ color: "var(--red-deep)", whiteSpace: "nowrap" }}>FIG. 03</span>
+                <span>
+                  {isDesignSystem
+                    ? "A snapshot of the component library, typography scale, and color tokens used across the product."
+                    : "Additional screens highlighting the depth and consistency of the full product experience."}
+                </span>
+              </div>
             </div>
           );
         })()}
 
-        {/* ── 5. OUTCOME ───────────────────────────────────────────── */}
+        {/* ── 5. OUTCOME (04) — ink band ───────────────────────────────────────── */}
         {project.outcome && (
-          <div
-            ref={outcomeRef}
-            className="cs-px"
-            style={{ ...FADE, paddingTop: "80px", paddingBottom: "80px" }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: LABEL.marginBottom }}>
-              <span style={{ ...LABEL, marginBottom: 0 }}>Outcome &amp; Learnings</span>
-              <span style={{ ...LABEL, marginBottom: 0 }}>04</span>
+          <section className="on-dark" style={{ backgroundColor: "var(--ink)", color: "var(--cream)" }}>
+            <div ref={outcomeRef} className="section-px" data-reveal style={{ ...FADE, paddingTop: "110px", paddingBottom: "110px", display: "flex", flexWrap: "wrap", gap: "32px 72px", alignItems: "flex-end", justifyContent: "space-between" }}>
+              <div style={{ flex: "1 1 520px", minWidth: 0 }}>
+                <span className="fs-mono" style={{ fontSize: "13px", color: "var(--red-soft)" }}>04</span>
+                <h2 className="fs-display" style={{ fontSize: "clamp(52px, 8vw, 120px)", margin: "16px 0 0" }}>
+                  OUTCOME &amp; <span style={{ color: "var(--lime)" }}>LEARNINGS</span>
+                </h2>
+              </div>
+              <p style={{ flex: "1 1 380px", fontSize: "clamp(20px, 2vw, 24px)", lineHeight: 1.45, maxWidth: "560px", margin: 0, color: "var(--cream)" }}>
+                {project.outcome}
+              </p>
             </div>
-            <p
-              style={{
-                fontFamily: "var(--font-display)",
-                fontWeight: 400,
-                fontSize:   "20px",
-                color:      "#0A0A0A",
-                lineHeight: 1.6,
-                maxWidth:   "720px",
-                margin:     0,
-              }}
-            >
-              {project.outcome}
-            </p>
-          </div>
+          </section>
         )}
 
         {/* ── 6. MORE PROJECTS ─────────────────────────────────────── */}
-        <div
-          ref={moreRef}
-          className="cs-px"
-          style={{ ...FADE, paddingTop: "80px", paddingBottom: "120px" }}
-        >
-          {/* Rule */}
-          <div style={{ width: "100%", height: "1px", backgroundColor: "rgba(10,10,10,0.1)", marginBottom: "48px" }} />
+        <div ref={moreRef} className="section-px" data-reveal style={{ ...FADE, paddingTop: "110px", paddingBottom: "120px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "16px", marginBottom: "40px" }}>
+            <h2 className="fs-display" style={{ fontSize: "clamp(60px, 10vw, 156px)", lineHeight: 0.85, letterSpacing: "-0.02em", margin: 0 }}>MORE PROJECTS</h2>
+            <span className="fs-mono" style={{ fontSize: "13px" }}>[{String(otherProjects.length).padStart(2, "0")} MORE]</span>
+          </div>
 
-          {/* Heading */}
-          <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "clamp(36px, 5vw, 56px)", color: "#0A0A0A", margin: "0 0 48px 0", letterSpacing: "-0.02em" }}>
-            More projects
-          </h2>
-
-          {/* Project rows */}
-          {otherProjects.map((p, i) => {
-            const isHovered = hoveredRow === i;
-            return (
-              <Link
-                key={p.id}
-                href={`/work/${p.id}`}
-                className="more-row"
-                style={{ borderBottom: i < otherProjects.length - 1 ? "1px solid rgba(10,10,10,0.1)" : "none" }}
-                onMouseEnter={() => setHoveredRow(i)}
-                onMouseLeave={() => setHoveredRow(null)}
-              >
-                {/* Hover-reveal Polaroid — position:absolute inline-guaranteed, never in flow */}
-                <div
-                  style={{
-                    position:   "absolute",
-                    left:       "50%",
-                    top:        "50%",
-                    background: "white",
-                    padding:    "6px",
-                    borderRadius: "6px",
-                    boxShadow:  "0 12px 24px rgba(0,0,0,0.15)",
-                    opacity:    isHovered ? 1 : 0,
-                    pointerEvents: "none",
-                    transform:  `translateX(-50%) translateY(-50%) rotate(-4deg) scale(${isHovered ? 1 : 0.9})`,
-                    transition: "opacity 0.3s ease, transform 0.3s ease",
-                    zIndex:     20,
-                  }}
+          <div style={{ borderTop: "1.5px solid var(--ink)" }}>
+            {otherProjects.map((p, i) => {
+              const isHovered = hoveredRow === i;
+              return (
+                <Link
+                  key={p.id}
+                  href={`/work/${p.id}`}
+                  className="more-row"
+                  style={{ borderBottom: "1.5px solid var(--ink)" }}
+                  onMouseEnter={() => setHoveredRow(i)}
+                  onMouseLeave={() => setHoveredRow(null)}
+                  onFocus={() => setHoveredRow(i)}
+                  onBlur={() => setHoveredRow(null)}
                 >
-                  <div style={{ width: "140px", height: "105px", position: "relative", overflow: "hidden", borderRadius: "2px" }}>
-                    <Image src={p.heroImage} alt={p.title} fill style={{ objectFit: "cover" }} sizes="140px" />
+                  {/* Hover-reveal tilted floating card */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      left: "50%",
+                      top: "50%",
+                      background: "var(--white)",
+                      border: "2.5px solid var(--ink)",
+                      padding: "8px",
+                      borderRadius: "var(--radius-card-sm)",
+                      boxShadow: "var(--shadow-float)",
+                      opacity: isHovered ? 1 : 0,
+                      pointerEvents: "none",
+                      transform: `translateX(-50%) translateY(-50%) rotate(-6deg) scale(${isHovered ? 1 : 0.9})`,
+                      transition: "opacity 0.2s ease, transform 0.2s ease",
+                      zIndex: 20,
+                    }}
+                  >
+                    <div style={{ width: "180px", height: "112px", position: "relative", overflow: "hidden", borderRadius: "12px" }}>
+                      <Image src={p.heroImage} alt="" fill style={{ objectFit: "cover" }} sizes="180px" />
+                    </div>
                   </div>
-                </div>
 
-                {/* Project name */}
-                <div className="more-row-name">{p.title}</div>
-
-                {/* Description */}
-                <div className="more-row-desc">{p.description}</div>
-
-                {/* Mobile tap affordance */}
-                <span className="more-row-arrow" aria-hidden="true">→</span>
-              </Link>
-            );
-          })}
+                  <div className="fs-display more-row-name">{p.title}</div>
+                  <div className="more-row-desc">{p.description}</div>
+                  <span className="more-row-arrow" aria-hidden="true">→</span>
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
         {/* ── 7. CLOSING CTA ───────────────────────────────────────── */}
@@ -721,9 +502,7 @@ export default function CaseStudyPage() {
           lines={[["Got", "a", "project"], ["in", "mind?"]]}
           circleWord="mind?"
           description="Let's talk about what you're building. I'd love to be a part of it."
-          bgColor="#D4CABA"
         />
-
       </main>
 
       <Footer />

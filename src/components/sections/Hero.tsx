@@ -1,315 +1,166 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import { projects } from "@/lib/projects";
+import { useGlitch } from "@/components/ui/Glitch";
+import Marquee from "@/components/ui/Marquee";
 
-const PORTRAIT_IMAGES = [
-  "https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=400&h=400&fit=crop&crop=faces&auto=format",
-  "https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?w=400&h=400&fit=crop&crop=faces&auto=format",
-  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop&crop=faces&auto=format",
-  "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=400&h=400&fit=crop&crop=faces&auto=format",
-];
+/* Headline lives in its own memoised component so the card rotation never re-renders
+   the glitching text. Copy is unchanged: "Designing digital experiences that matter." */
+const Headline = memo(function Headline() {
+  const { register, run } = useGlitch(24);
+  useEffect(() => { const t = setTimeout(run, 250); return () => clearTimeout(t); }, [run]);
+
+  return (
+    <h1
+      aria-label="Designing digital experiences that matter."
+      onMouseEnter={run}
+      className="fs-display-78 hero-headline"
+      style={{ margin: 0, color: "var(--on-hero)", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "6px" }}
+    >
+      <span aria-hidden="true" style={{ display: "block" }}><span ref={register}>Designing digital</span></span>
+      <span aria-hidden="true" style={{ display: "block" }}><span ref={register}>experiences</span></span>
+      <span
+        aria-hidden="true"
+        style={{ display: "inline-block", background: "var(--pill-bg)", color: "var(--pill-text)", padding: "4px 22px 10px", borderRadius: "var(--radius-pill)", transform: "rotate(-1.5deg)", marginTop: "4px" }}
+      >
+        <span ref={register}>that matter.</span>
+      </span>
+    </h1>
+  );
+});
 
 export default function Hero() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const backCircleRef  = useRef<SVGPathElement>(null);
-  const frontCircleRef = useRef<SVGPathElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const youRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % PORTRAIT_IMAGES.length);
-    }, 3000);
+    const interval = setInterval(() => setActiveIndex((prev) => (prev + 1) % projects.length), 3000);
     return () => clearInterval(interval);
   }, []);
 
-  // Draw both circle segments once on load, 800ms after mount
+  /* "You" cursor tag follows the pointer inside the hero (fine pointers only) */
   useEffect(() => {
-    const timer = setTimeout(() => {
-      [backCircleRef.current, frontCircleRef.current].forEach((path) => {
-        if (!path) return;
-        // rAF ensures the browser has committed the initial dashoffset before
-        // the transition starts — prevents the "snap to 0" with no animation
-        requestAnimationFrame(() => {
-          path.style.transition       = "stroke-dashoffset 1s ease-out";
-          path.style.strokeDashoffset = "0";
-        });
-      });
-    }, 800);
-    return () => clearTimeout(timer);
+    const hero = heroRef.current, you = youRef.current;
+    if (!hero || !you || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const move = (e: MouseEvent) => {
+      const r = hero.getBoundingClientRect();
+      you.style.left = Math.round(e.clientX - r.left + 16) + "px";
+      you.style.top = Math.round(e.clientY - r.top + 20) + "px";
+      you.hidden = false;
+    };
+    const leave = () => { you.hidden = true; };
+    hero.addEventListener("mousemove", move);
+    hero.addEventListener("mouseleave", leave);
+    return () => { hero.removeEventListener("mousemove", move); hero.removeEventListener("mouseleave", leave); };
   }, []);
+
+  const active = projects[activeIndex];
 
   return (
     <>
       <style>{`
-        @media (max-width: 768px) {
-          .hero-section {
-            padding-left: 24px !important;
-            padding-right: 24px !important;
-          }
-          .hero-content-width {
-            max-width: 100% !important;
-          }
-          .hero-portrait {
-            display: none !important;
-          }
+        .hero-headline { font-size: clamp(56px, 8.2vw, 128px); }
+        .hero-ring { width: 900px; height: 900px; right: calc(max(var(--section-px), 9%) + 150px - 450px); top: -150px; }
+        .hero-card { top: 150px; right: max(var(--section-px), 9%); }
+        @media (max-width: 1100px) { .hero-card { display: none !important; } }
+        @media (max-width: 767px) {
+          .hero-headline { font-size: clamp(46px, 13.4vw, 64px); }
+          .hero-ring { width: 520px; height: 520px; right: -290px; top: -300px; }
+          .hero-meta { text-align: left !important; }
         }
       `}</style>
 
       <section
-        className="hero-section"
-        style={{
-          position: "relative",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          height: "100vh",
-          paddingTop: "120px",
-          paddingBottom: "48px",
-          paddingLeft: "80px",
-          paddingRight: "80px",
-          backgroundColor: "#F5F2EB",
-        }}
+        ref={heroRef}
+        id="top"
+        className="hero-section on-dark"
+        style={{ position: "relative", overflow: "hidden", backgroundColor: "var(--hero-bg)", color: "var(--on-hero)" }}
       >
-        {/* Empty first child keeps justify-between placing headline in lower half */}
-        <div aria-hidden="true" />
+        {/* Spinning cobalt text ring (decorative) */}
+        <svg className="fs-spin hero-ring" aria-hidden="true" viewBox="0 0 1000 1000" style={{ position: "absolute", pointerEvents: "none" }}>
+          <defs><path id="hero-circle" d="M500,62 a438,438 0 1,1 0,876 a438,438 0 1,1 0,-876" /></defs>
+          <text className="fs-display" style={{ fontSize: "66px", letterSpacing: "1px" }} fill="var(--hero-ring)">
+            <textPath href="#hero-circle">UI/UX DESIGNER ✦ DIGITAL EXPERIENCES THAT MATTER ✦ UI/UX DESIGNER ✦ DIGITAL EXPERIENCES ✦</textPath>
+          </text>
+        </svg>
 
-        {/* ── Label + headline + descriptor ── */}
-        <div className="hero-fade-up">
+        <div
+          className="section-px"
+          style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "calc(100svh - 36px)", paddingTop: "120px", paddingBottom: "48px", boxSizing: "border-box" }}
+        >
+          {/* Empty first child keeps justify-between placing headline in lower half */}
+          <div aria-hidden="true" />
 
-          {/* Status label — 16px above the headline */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              fontFamily: "var(--font-display)",
-              fontWeight: 400,
-              fontSize: "11px",
-              color: "#6B6B6B",
-              letterSpacing: "0.15em",
-              textTransform: "uppercase",
-              marginBottom: "16px",
-            }}
-          >
-            <span>UI/UX Designer ·</span>
-            <span style={{ display: "flex", alignItems: "center" }}>
-              <span style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", width: "16px", height: "16px", marginRight: "6px" }}>
-                <span style={{
-                  position: "absolute",
-                  width: "16px",
-                  height: "16px",
-                  borderRadius: "50%",
-                  border: "1.5px solid #22C55E",
-                  animation: "beacon-ring 2s ease-out infinite",
-                  opacity: 0,
-                }} />
-                <span style={{
-                  position: "absolute",
-                  width: "16px",
-                  height: "16px",
-                  borderRadius: "50%",
-                  border: "1.5px solid #22C55E",
-                  animation: "beacon-ring 2s ease-out infinite 0.75s",
-                  opacity: 0,
-                }} />
-                <span style={{
-                  width: "7px",
-                  height: "7px",
-                  borderRadius: "50%",
-                  background: "#22C55E",
-                  position: "relative",
-                  zIndex: 1,
-                }} />
+          {/* ── Label + headline + descriptor ── */}
+          <div className="hero-fade-up" style={{ paddingTop: "40px" }}>
+            {/* Status tag */}
+            <div className="fs-mono" style={{ display: "inline-flex", alignItems: "center", gap: "10px", marginBottom: "22px", fontSize: "12px", color: "var(--cream)", border: "1px solid var(--line-dark)", borderRadius: "99px", padding: "7px 14px 7px 12px" }}>
+              <span>UI/UX Designer ·</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                <span className="fs-live-dot" aria-hidden="true" />
+                Available for work
               </span>
-              Available for work
-            </span>
+            </div>
+
+            <Headline />
+
+            {/* Descriptor */}
+            <p style={{ marginTop: "28px", marginBottom: 0, fontSize: "20px", lineHeight: 1.45, color: "var(--text-on-dark)", maxWidth: "520px" }}>
+              I craft interfaces for fintech, AI, fashion, and beyond — turning complex problems into products people love.
+            </p>
           </div>
 
-          {/* Headline */}
-          <h1
-            style={{
-              fontSize: "clamp(56px, 8vw, 96px)",
-              fontWeight: 700,
-              lineHeight: 1.05,
-              color: "#0A0A0A",
-              fontFamily: "var(--font-display)",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            Designing digital
-            <br />
-            experiences that matter.
-          </h1>
+          {/* ── Bottom row: CTA left, metadata right ── */}
+          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: "20px", marginTop: "40px" }}>
+            <a href="#work" className="fs-btn fs-btn-primary">View my work <span aria-hidden="true">→</span></a>
 
-          {/* Descriptor */}
-          <p
-            style={{
-              marginTop: "24px",
-              fontFamily: "var(--font-display)",
-              fontWeight: 300,
-              fontSize: "16px",
-              color: "#6B6B6B",
-              maxWidth: "420px",
-              lineHeight: 1.7,
-            }}
-          >
-            I craft interfaces for fintech, AI, fashion, and beyond — turning
-            complex problems into products people love.
-          </p>
-        </div>
-
-        {/* ── Bottom row: CTA left, metadata right ── */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "16px",
-          }}
-        >
-          <a
-            href="#work"
-            className="cta-btn"
-            style={{
-              fontFamily: "var(--font-display)",
-              fontWeight: 500,
-              fontSize: "14px",
-              color: "#F5F2EB",
-              backgroundColor: "#0A0A0A",
-              borderRadius: "999px",
-              padding: "14px 28px",
-              display: "inline-flex",
-              alignItems: "center",
-              textDecoration: "none",
-              minHeight: "44px",
-            }}
-          >
-            View my work →
-          </a>
-
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "4px",
-              textAlign: "right",
-              fontFamily: "var(--font-display)",
-              fontWeight: 400,
-              fontSize: "12px",
-              color: "#6B6B6B",
-            }}
-          >
-            <span>Based in Lagos, NG</span>
-            <span>Open to remote &amp; relocation</span>
+            <div className="fs-mono hero-meta" style={{ display: "flex", flexDirection: "column", gap: "6px", textAlign: "right", color: "var(--text-on-dark-muted)" }}>
+              <span>Based in Lagos, NG</span>
+              <span>Open to remote &amp; relocation</span>
+            </div>
           </div>
         </div>
 
-        {/* ── Floating portrait card — cycles through images every 3s ── */}
+        {/* ── Floating tilted card — cycles through the projects every 3s ── */}
         <div
-          className="hero-portrait"
-          style={{
-            position: "absolute",
-            top:      "170px",
-            right:    "380px",
-            width:    "180px",
-            height:   "180px",
-            transform: "rotate(2deg)",
-            overflow: "visible",
-          }}
+          aria-hidden="true"
+          className="hero-card"
+          style={{ position: "absolute", zIndex: 3, width: "300px", transform: "rotate(4deg)", background: "var(--white)", color: "var(--ink)", border: "2.5px solid var(--ink)", borderRadius: "var(--radius-card-sm)", padding: "16px", display: "flex", flexDirection: "column", gap: "10px", boxShadow: "var(--shadow-float)" }}
         >
-          {/* BACK arc — renders behind the photo (top-left arc) */}
-          <svg
-            viewBox="0 0 300 300"
-            style={{
-              position:      "absolute",
-              top:           "-40px",
-              left:          "-40px",
-              width:         "calc(100% + 80px)",
-              height:        "calc(100% + 80px)",
-              pointerEvents: "none",
-              zIndex:        0,
-              overflow:      "visible",
-            }}
-          >
-            <path
-              ref={backCircleRef}
-              d="M 40 140 C 50 80, 110 35, 180 35 C 230 35, 270 60, 295 125"
-              fill="none"
-              stroke="#0A0A0A"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeDasharray="310"
-              style={{ strokeDashoffset: 310 }}
-            />
-          </svg>
-
-          {/* Inner div clips images to rounded square — sits between the two arcs */}
-          <div
-            style={{
-              width:        "100%",
-              height:       "100%",
-              borderRadius: "16px",
-              overflow:     "hidden",
-              boxShadow:    "0 8px 32px rgba(10,10,10,0.08)",
-              position:     "relative",
-              zIndex:       1,
-            }}
-          >
-            {PORTRAIT_IMAGES.map((src, i) => (
+          <span className="fs-mono" style={{ alignSelf: "flex-start", fontSize: "11px", background: "var(--cobalt-tint)", color: "var(--cobalt-deep)", padding: "4px 9px", borderRadius: "99px" }}>CASE STUDY</span>
+          <strong style={{ fontSize: "19px", lineHeight: 1.15 }}>{active.title}</strong>
+          <div style={{ position: "relative", aspectRatio: "16 / 10", borderRadius: "10px", overflow: "hidden", background: "var(--cream)" }}>
+            {projects.map((p, i) => (
               <Image
-                key={src}
-                src={src}
-                alt="Portrait"
+                key={p.id}
+                src={p.heroImage}
+                alt=""
                 fill
-                style={{
-                  objectFit:  "cover",
-                  filter:     "grayscale(100%)",
-                  opacity:    i === activeIndex ? 1 : 0,
-                  transition: "opacity 0.8s ease-in-out",
-                }}
-                sizes="180px"
+                sizes="300px"
+                style={{ objectFit: "cover", opacity: i === activeIndex ? 1 : 0, transition: "opacity 0.8s ease-in-out" }}
               />
             ))}
           </div>
+          <span className="fs-mono" style={{ fontSize: "11px", color: "var(--text-subtle)" }}>{active.category}</span>
 
-          {/* FRONT arc — renders in front of the photo (bottom-right arc) */}
-          <svg
-            viewBox="0 0 300 300"
-            style={{
-              position:      "absolute",
-              top:           "-40px",
-              left:          "-40px",
-              width:         "calc(100% + 80px)",
-              height:        "calc(100% + 80px)",
-              pointerEvents: "none",
-              zIndex:        2,
-              overflow:      "visible",
-            }}
-          >
-            <path
-              ref={frontCircleRef}
-              d="M 270 85 C 295 150, 285 220, 230 255 C 170 290, 90 280, 50 230 C 30 205, 28 170, 60 118"
-              fill="none"
-              stroke="#0A0A0A"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeDasharray="545"
-              style={{ strokeDashoffset: 545 }}
-            />
-          </svg>
+          {/* Drifting cursor with name tag */}
+          <div className="fs-drift" style={{ position: "absolute", right: "-40px", top: "40px", display: "flex", alignItems: "flex-start", gap: "2px" }}>
+            <svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 2l15 9-7 1.5L8.5 20z" fill="#141414" stroke="#F2F1ED" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+            <span style={{ marginTop: "18px", background: "var(--ink)", color: "var(--lime)", fontWeight: 600, fontSize: "14px", padding: "4px 10px", borderRadius: "8px" }}>Faymous</span>
+          </div>
         </div>
 
-        {/* Bottom separator rule */}
-        <div
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            borderTop: "1px solid rgba(10,10,10,0.10)",
-          }}
-        />
+        {/* "You" cursor tag */}
+        <div ref={youRef} hidden aria-hidden="true" style={{ position: "absolute", zIndex: 5, pointerEvents: "none", left: 0, top: 0, background: "var(--cobalt)", color: "var(--cream)", fontWeight: 600, fontSize: "13px", padding: "4px 10px", borderRadius: "8px" }}>
+          You
+        </div>
+
+        <div style={{ position: "relative", zIndex: 4 }}>
+          <Marquee />
+        </div>
       </section>
     </>
   );
