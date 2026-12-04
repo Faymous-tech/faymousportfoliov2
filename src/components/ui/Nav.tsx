@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { projects } from "@/lib/projects";
-import { CONTACT_EMAIL } from "@/lib/site";
+import { CONTACT_EMAIL, SOCIALS } from "@/lib/site";
 
 const links = [
   { label: "Work", href: "/#work" },
@@ -107,6 +107,11 @@ export default function Nav() {
             </div>
           </nav>
           <a href={`mailto:${CONTACT_EMAIL}`} className="btn btn-lime" style={{ alignSelf: "flex-start", marginTop: 28 }}>Get in touch <span className="disc" aria-hidden="true">↗</span></a>
+          <div className="mono" style={{ display: "flex", gap: 18, marginTop: 22 }}>
+            {SOCIALS.map((s) => (
+              <a key={s.label} href={s.href} className="u-link" style={{ color: "var(--text)" }} target={s.href.startsWith("http") ? "_blank" : undefined} rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}>{s.label} ↗</a>
+            ))}
+          </div>
         </div>
       )}
     </>

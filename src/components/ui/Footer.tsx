@@ -1,13 +1,8 @@
 import Link from "next/link";
-import { CONTACT_EMAIL } from "@/lib/site";
+import { SOCIALS as socials } from "@/lib/site";
 import { projects } from "@/lib/projects";
 import { LagosTime } from "@/components/ui/Nav";
 
-const socials = [
-  { label: "LinkedIn", href: "https://linkedin.com/in/faymousaisida" },
-  { label: "Dribbble", href: "https://dribbble.com/faymousaisida" },
-  { label: "Email", href: `mailto:${CONTACT_EMAIL}` },
-];
 
 export default function Footer() {
   return (
