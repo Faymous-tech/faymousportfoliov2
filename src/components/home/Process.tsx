@@ -88,8 +88,9 @@ export default function Process() {
     <section ref={root} id="process" className="px" style={{ position: "relative", background: "var(--bg)", paddingTop: "clamp(96px, 14vh, 160px)", paddingBottom: "clamp(96px, 14vh, 160px)", borderTop: "1px solid var(--line)" }}>
       <style>{`
         .pr-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 56px; }
-        .pr-title { font-size: clamp(56px, 8vw, 140px); margin: 14px 0 0; }
+        .pr-title { font-size: clamp(36px, 12.4vw, 140px); margin: 14px 0 0; }
         .pr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 40px; align-items: start; }
+        .pr-name { font-size: clamp(22px, 2.4vw, 40px); margin: 0; min-width: 0; }
         .pr-steps { position: relative; padding-left: 44px; padding-bottom: 22vh; display: flex; flex-direction: column; gap: 8px; }
         .pr-rail { position: absolute; left: 11px; top: 30px; bottom: calc(22vh + 30px); width: 2px; background: var(--line); }
         .pr-rail::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: var(--rail, 0%); background: var(--lime); }
@@ -110,7 +111,8 @@ export default function Process() {
         .pr-tick.cur { width: 16px; height: 16px; background: #070C0B; border: 2px solid var(--lime); box-shadow: 0 0 0 5px rgba(211,255,62,.15); }
         .pr-label { padding: 22px 28px 26px; }
         @media (max-width: 960px) {
-          .pr-grid { grid-template-columns: 1fr; }
+          .pr-grid { grid-template-columns: minmax(0, 1fr); }
+          .pr-name { font-size: clamp(20px, 6.4vw, 30px); }
           .pr-panel { order: -1; position: sticky; top: 72px; height: 380px; min-height: 0; z-index: 2; }
           .pr-cube { --cube-scale: 0.36; }
           .pr-label { padding: 14px 20px 16px; }
@@ -147,7 +149,7 @@ export default function Process() {
               <span className="pr-dot" aria-hidden="true" />
               <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
                 <span style={{ color: i === active ? "var(--lime)" : "var(--text)" }}><PixelNumber value={pad2(i + 1)} cell={5} gap={1.5} /></span>
-                <h3 className="display" style={{ fontSize: "clamp(26px, 2.4vw, 40px)", margin: 0 }}>{s.title}</h3>
+                <h3 className="display pr-name">{s.title}</h3>
               </div>
               <p style={{ margin: "18px 0 20px", color: "var(--muted)", maxWidth: 560, lineHeight: 1.55 }}>{s.body}</p>
               <div className="pr-row"><span className="mono" style={{ color: "var(--subtle)", paddingTop: 2 }}>How</span><span>{s.how}</span></div>

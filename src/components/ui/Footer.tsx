@@ -9,7 +9,7 @@ export default function Footer() {
     <footer style={{ background: "var(--bg)", borderTop: "1px solid var(--line)", overflow: "hidden", position: "relative" }}>
       <style>{`
         .f-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; padding-top: 80px; }
-        @media (max-width: 860px) { .f-grid { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 860px) { .f-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
         .f-col { display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
         .f-col a { color: var(--text); text-decoration: none; width: fit-content; }
         .f-word { font-size: 15.4vw; line-height: 0.78; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(236,241,234,0.16); margin: 72px 0 -2.2vw; letter-spacing: -0.04em; text-align: center; }

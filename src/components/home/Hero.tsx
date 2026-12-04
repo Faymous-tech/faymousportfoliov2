@@ -90,7 +90,7 @@ export default function Hero() {
           .h-stage { padding: 28px 0 8px; }
           .h-word { font-size: clamp(40px, 13.4vw, 96px); }
           .h-left, .h-right { align-items: center; }
-          .h-bottom { grid-template-columns: 1fr; }
+          .h-bottom { grid-template-columns: minmax(0, 1fr); }
           .h-right-col { align-items: flex-start; text-align: left; }
           .h-field { inset: 0 0 34% 0; }
         }

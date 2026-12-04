@@ -34,7 +34,7 @@ export default function About() {
       <style>{`
         .ab-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 48px; }
         .ab-text { font-size: clamp(26px, 3.1vw, 48px); line-height: 1.18; letter-spacing: -0.03em; font-weight: 500; margin: 0; }
-        @media (max-width: 860px) { .ab-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 860px) { .ab-grid { grid-template-columns: minmax(0, 1fr); } }
       `}</style>
       <div className="ab-grid">
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 32 }}>
@@ -48,8 +48,8 @@ export default function About() {
             <span className="mask"><span>by night.</span></span>
           </h2>
           <p className="ab-text ab-text">
-            {BIO.split(" ").map((w, i, all) => <span key={i} className="ab-w">{w}{i < all.length - 1 ? " " : ""}</span>)}
-            <ArrowShot />
+            {BIO.split(" ").slice(0, -1).map((w, i) => <span key={i} className="ab-w">{w} </span>)}
+            <span style={{ whiteSpace: "nowrap" }}><span className="ab-w">{BIO.split(" ").slice(-1)[0]}</span><ArrowShot /></span>
           </p>
           <a href="/about" className="btn btn-ghost" style={{ alignSelf: "flex-start" }}>More about me <span className="disc" aria-hidden="true">↗</span></a>
         </div>

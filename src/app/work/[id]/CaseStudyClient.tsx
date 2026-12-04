@@ -19,8 +19,8 @@ const FRAME: React.CSSProperties = { background: "var(--surface)", borderRadius:
 
 function Head({ num, title }: { num: string; title: string }) {
   return (
-    <div data-reveal style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, borderTop: "1px solid var(--line)", paddingTop: 24, marginBottom: 40 }}>
-      <h2 className="display" style={{ fontSize: "clamp(36px, 5vw, 84px)", margin: 0 }}>{title}</h2>
+    <div data-reveal style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "8px 16px", borderTop: "1px solid var(--line)", paddingTop: 24, marginBottom: 40 }}>
+      <h2 className="display" style={{ fontSize: "clamp(25px, 7.6vw, 84px)", margin: 0, minWidth: 0 }}>{title}</h2>
       <span className="mono" style={{ color: "var(--lime)" }}>({num})</span>
     </div>
   );
@@ -57,8 +57,8 @@ function MoreProjects({ current }: { current: string }) {
       <style>{`
         .mp-row { display: grid; grid-template-columns: 60px 1fr auto; align-items: center; gap: 20px; padding: 26px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; transition: color .3s ease, padding .5s var(--ease-out); }
         .mp-row:hover { color: var(--lime); padding-left: 12px; }
-        .mp-name { font-size: clamp(30px, 4.4vw, 72px); }
-        @media (max-width: 767px) { .mp-row { grid-template-columns: 36px 1fr; } .mp-cat { display: none; } }
+        .mp-name { font-size: clamp(24px, 4.4vw, 72px); min-width: 0; }
+        @media (max-width: 767px) { .mp-row { grid-template-columns: 32px minmax(0, 1fr); gap: 12px; } .mp-cat { display: none; } .mp-name { font-size: clamp(22px, 7.6vw, 40px); } }
       `}</style>
       {others.map((p) => (
         <Link key={p.id} href={`/work/${p.id}`} className="mp-row" data-row={p.id}>
@@ -94,11 +94,13 @@ function SpecSheet({ project, index }: { project: (typeof projects)[number]; ind
     <div className="spec" style={{ ["--pc" as string]: t.bg }}>
       <style>{`
         .spec { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: radial-gradient(120% 70% at 100% 100%, color-mix(in srgb, var(--pc) 18%, transparent), transparent 60%), var(--surface); }
-        .spec-grid { display: grid; grid-template-columns: 1fr 1fr; }
+        .spec-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
         .spec-grid > div { border-top: 1px solid var(--line); }
         .spec-grid > .bl { border-right: 1px solid var(--line); }
-        @media (max-width: 520px) { .spec-grid { grid-template-columns: 1fr; } .spec-grid > .bl { border-right: 0; } }
+        @media (max-width: 520px) { .spec-grid { grid-template-columns: minmax(0, 1fr); } .spec-grid > .bl { border-right: 0; } }
         .spec-plus { position: absolute; font: 400 14px var(--font-mono); color: var(--subtle); }
+        .spec-title { font-size: clamp(26px, 2.6vw, 40px); min-width: 0; overflow-wrap: anywhere; }
+        @media (max-width: 420px) { .spec-code { display: none; } .spec-title { font-size: clamp(22px, 7.4vw, 30px); } }
       `}</style>
 
       {/* header band in the project colour */}
@@ -107,9 +109,9 @@ function SpecSheet({ project, index }: { project: (typeof projects)[number]; ind
           <span>Project file</span><span>{pad2(index + 1)} / {pad2(projects.length)}</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, marginTop: 26 }}>
-          <span className="display" style={{ fontSize: "clamp(28px, 2.6vw, 40px)" }}>{project.title}</span>
+          <span className="display spec-title">{project.title}</span>
           {/* dot-matrix "barcode" generated from the project name */}
-          <svg width="92" height="26" viewBox="0 0 92 26" aria-hidden="true" style={{ flex: "none" }}>
+          <svg className="spec-code" width="92" height="26" viewBox="0 0 92 26" aria-hidden="true" style={{ flex: "none" }}>
             {Array.from({ length: 23 }).flatMap((_, x) =>
               Array.from({ length: 6 }).map((__, y) => ((code[x % code.length] >> y) & 1 ? <rect key={`${x}-${y}`} x={x * 4} y={y * 4 + 1} width="3" height="3" fill="currentColor" opacity={0.85} /> : null))
             )}
@@ -223,8 +225,8 @@ export default function CaseStudyPage() {
       <style>{`
         .cs-hero { position: relative; overflow: hidden; padding-top: 104px; padding-bottom: 64px; }
         .cs-water { position: absolute; left: 0; top: 46%; transform: translateY(-50%); white-space: nowrap; font-size: 26vw; line-height: .8; opacity: .16; pointer-events: none; }
-        .cs-title { font-size: clamp(52px, 9vw, 160px); margin: 0; }
-        .cs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 64px; }
+        .cs-title { font-size: clamp(28px, 8.8vw, 160px); margin: 0; overflow-wrap: anywhere; }
+        .cs-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 64px; }
         .cs-story { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px 72px; align-items: start; }
         .cs-meta { position: sticky; top: 100px; }
         .cs-research { display: grid; grid-template-columns: 55fr 45fr; gap: 48px; align-items: start; }
@@ -235,7 +237,7 @@ export default function CaseStudyPage() {
         .cs-cap { display: flex; gap: 14px; margin-top: 16px; color: var(--muted); }
         .cs-sec { padding-top: clamp(72px, 12vh, 128px); }
         @media (max-width: 860px) {
-          .cs-two, .cs-story, .cs-research { grid-template-columns: 1fr; }
+          .cs-two, .cs-story, .cs-research { grid-template-columns: minmax(0, 1fr); }
           .cs-meta { position: static; }
           .ds-card { height: 320px; }
           .cs-water { font-size: 40vw; top: 30%; }
@@ -395,7 +397,7 @@ export default function CaseStudyPage() {
               <div data-reveal style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "var(--radius)", padding: "clamp(28px, 5vw, 64px)", display: "grid", gap: 40 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 24, flexWrap: "wrap" }}>
                   <div style={{ color: "var(--lime)" }}><PixelNumber value="04" cell={9} gap={2} /></div>
-                  <h2 className="display" style={{ fontSize: "clamp(32px, 4.4vw, 72px)", margin: 0, textAlign: "right" }}>Outcome &amp;<br />learnings</h2>
+                  <h2 className="display" style={{ fontSize: "clamp(24px, 7vw, 72px)", margin: 0, textAlign: "right" }}>Outcome &amp;<br />learnings</h2>
                 </div>
                 <p style={{ fontSize: "clamp(24px, 2.8vw, 42px)", lineHeight: 1.2, letterSpacing: "-0.03em", fontWeight: 500, margin: 0, maxWidth: 1000 }}>{project.outcome}</p>
               </div>
@@ -405,7 +407,7 @@ export default function CaseStudyPage() {
           {/* ── More projects ── */}
           <section className="cs-sec" style={{ paddingBottom: "clamp(72px, 12vh, 128px)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 32 }} data-reveal>
-              <h2 className="display" style={{ fontSize: "clamp(36px, 5vw, 84px)", margin: 0 }}>More projects</h2>
+              <h2 className="display" style={{ fontSize: "clamp(25px, 7.6vw, 84px)", margin: 0 }}>More projects</h2>
               <span className="mono" style={{ color: "var(--muted)" }}>[{pad2(projects.length - 1)}]</span>
             </div>
             <MoreProjects current={project.id} />
