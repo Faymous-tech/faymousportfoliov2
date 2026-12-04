@@ -27,6 +27,8 @@ export default function Loader() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let seen = false;
     try { seen = sessionStorage.getItem("fa-intro") === "1"; } catch { /* storage blocked */ }
+    // ?intro in the address always replays the intro
+    if (new URLSearchParams(window.location.search).has("intro")) seen = false;
     if (reduce || seen) { queueMicrotask(() => setShow(false)); finish(); return; }
     try { sessionStorage.setItem("fa-intro", "1"); } catch { /* ignore */ }
 
