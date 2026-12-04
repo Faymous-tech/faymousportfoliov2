@@ -110,7 +110,7 @@ export default function WorkSlider() {
       <div className="ws-stage">
         <div className="ws-head">
           <span className="mono" style={{ color: "var(--muted)" }}>(01) Selected work</span>
-          <h2 className="display ws-title">Selected<br />work<span style={{ color: "var(--lime)" }}>.</span></h2>
+          <h2 className="display ws-title">Selected <br />work<span style={{ color: "var(--lime)" }}>.</span></h2>
           <p style={{ color: "var(--muted)", maxWidth: 360, marginTop: 24 }}>
             Case studies across AI, fintech, edtech, fashion and fitness. <span className="mono" style={{ color: "var(--text)" }}>[{pad2(projects.length)} projects]</span>
           </p>

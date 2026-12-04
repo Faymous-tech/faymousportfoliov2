@@ -52,7 +52,7 @@ export default function LetsTalk({
       <h2 className="display lt-big" aria-label={lines.join(" ")}>
         {lines.map((l, i) => (
           <span key={i} className="mask lt-line" aria-hidden="true">
-            <span>{l}</span>
+            <span>{l}</span>{i < lines.length - 1 ? " " : ""}
           </span>
         ))}
       </h2>
