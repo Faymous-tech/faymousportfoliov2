@@ -67,7 +67,7 @@ export default function Nav() {
       `}</style>
 
       <header className={`nav ${scrolled ? "scrolled" : ""} ${hidden && !open ? "hide" : ""}`}>
-        <div className="nav-in px">
+        <div className="nav-in px" data-avoid>
           <Link href="/" className="logo" aria-label="Faymous Aisida, home">Faymous Aisida</Link>
           <nav aria-label="Main" className="nav-links nav-desk">
             {links.map((l) => <Link key={l.href} href={l.href} className="u-link">{l.label}</Link>)}

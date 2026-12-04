@@ -108,7 +108,21 @@ export default function DotField({ className, style }: { className?: string; sty
       if (!visible || t - last < 33) return;   // ~30fps
       last = t;
       if (t > nextRing) {
-        rings.push({ x: w * (w < 768 ? 0.2 + Math.random() * 0.5 : 0.52 + Math.random() * 0.36), y: h * (w < 768 ? 0.62 + Math.random() * 0.2 : 0.66 + Math.random() * 0.12), r: 50 + Math.random() * 90, born: t, tag: TAGS[tagIdx++ % TAGS.length], color: Math.random() > 0.5 ? "#7CF3B9" : "#FF5FA2" });
+        // Keep rings and their tags off the name and the copy: try a few spots, skip if all collide.
+        const cr = canvas.getBoundingClientRect();
+        const avoid = Array.from(document.querySelectorAll<HTMLElement>("[data-avoid]")).map((n) => {
+          const r = n.getBoundingClientRect();
+          return { l: r.left - cr.left - 24, t: r.top - cr.top - 24, r: r.right - cr.left + 24, b: r.bottom - cr.top + 24 };
+        });
+        for (let tries = 0; tries < 12; tries++) {
+          const rad = 50 + Math.random() * 80;
+          const x = w * (0.08 + Math.random() * 0.84), y = h * (0.1 + Math.random() * 0.8);
+          const box = { l: x - rad, t: y - rad - 24, r: x + rad + 200, b: y + rad };
+          if (box.l < 0 || box.r > w || box.t < 0 || box.b > h) continue;
+          if (avoid.some((a) => box.l < a.r && box.r > a.l && box.t < a.b && box.b > a.t)) continue;
+          rings.push({ x, y, r: rad, born: t, tag: TAGS[tagIdx++ % TAGS.length], color: Math.random() > 0.5 ? "#7CF3B9" : "#FF5FA2" });
+          break;
+        }
         nextRing = t + 2200 + Math.random() * 1400;
       }
       if (t > nextGlitch) {
