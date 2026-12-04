@@ -206,6 +206,7 @@ export default function CaseStudyPage() {
         .cs-meta { position: sticky; top: 100px; }
         .cs-research { display: grid; grid-template-columns: 55fr 45fr; gap: 48px; align-items: start; }
         .ds-card { height: 700px; }
+        .ve-scroll, .ve-scroll-x { overscroll-behavior: contain; }
         .ve-scroll { scrollbar-width: thin; scrollbar-color: rgba(236,241,234,.25) transparent; }
         .ve-scroll-x { scrollbar-width: thin; scrollbar-color: rgba(236,241,234,.25) transparent; }
         .cs-cap { display: flex; gap: 14px; margin-top: 16px; color: var(--muted); }
@@ -302,7 +303,7 @@ export default function CaseStudyPage() {
               {project.visualExplorationsImage ? (
                 project.id === "addicto" ? (
                   <div style={{ ...FRAME, padding: 0, overflow: "hidden" }}>
-                    <div className="ve-scroll-x" style={{ aspectRatio: "16 / 9", overflowX: "auto", overflowY: "hidden", width: "100%", padding: 20, boxSizing: "border-box" }}>
+                    <div className="ve-scroll-x" data-lenis-prevent style={{ aspectRatio: "16 / 9", overflowX: "auto", overflowY: "hidden", width: "100%", padding: 20, boxSizing: "border-box" }}>
                       <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="90vw" style={{ height: "100%", width: "auto", maxWidth: "none", display: "block" }} />
                     </div>
                   </div>
@@ -310,7 +311,7 @@ export default function CaseStudyPage() {
                   <div style={FRAME}><div style={{ borderRadius: 20, overflow: "hidden" }}><Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="90vw" style={{ width: "100%", height: "auto", display: "block" }} /></div></div>
                 ) : (
                   <div style={{ ...FRAME, padding: 0, overflow: "hidden" }}>
-                    <div className="ve-scroll" style={{ aspectRatio: "16 / 9", overflowY: "auto", overflowX: "hidden", width: "100%", padding: 20, boxSizing: "border-box" }}>
+                    <div className="ve-scroll" data-lenis-prevent style={{ aspectRatio: "16 / 9", overflowY: "auto", overflowX: "hidden", width: "100%", padding: 20, boxSizing: "border-box" }}>
                       <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="(max-width: 768px) 100vw, 90vw" style={{ width: "100%", height: "auto", display: "block", borderRadius: 12 }} />
                     </div>
                   </div>
@@ -337,7 +338,7 @@ export default function CaseStudyPage() {
               ]).map(({ card, scrollSrc }, ci) => (
                 <div key={ci} data-reveal className="ds-card" style={{ flex: "1 1 calc(50% - 8px)", minWidth: 280, borderRadius: "var(--radius)", overflow: "hidden", position: "relative", background: "var(--surface)", border: "1px solid var(--line)", display: scrollSrc || card ? "block" : "grid", placeItems: "center" }}>
                   {scrollSrc ? (
-                    <div className="ve-scroll" style={project.id === "addicto" || project.id === "repmirror" || ci === 0 || project.id === "dexcimal"
+                    <div className="ve-scroll" data-lenis-prevent={project.id === "addicto" || project.id === "repmirror" || ci === 0 || project.id === "dexcimal" ? undefined : true} style={project.id === "addicto" || project.id === "repmirror" || ci === 0 || project.id === "dexcimal"
                       ? { width: "100%", height: "100%", overflow: "hidden" }
                       : { width: "100%", height: "100%", overflowY: "auto", overflowX: "hidden", padding: 20, boxSizing: "border-box" }}>
                       <Image

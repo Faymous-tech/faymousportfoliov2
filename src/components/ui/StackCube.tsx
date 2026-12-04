@@ -15,9 +15,18 @@ const GAP = 70;            // extra space per slab when fully exploded
 const opt = (src: string, w = 640) => `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`;
 
 const SIDES = [projects[0], projects[1], projects[3], projects[4]]; // around the cube
-const TOPS = [null, ...projects];                                    // slab 0 is the lime lid
+// Top faces: a process artifact per step, taken from the case studies (slab i ↔ step i)
+const TOPS: { src: string; pos: string }[] = [
+  { src: "/images/cleverfolks/cleverfolks-research-board.png", pos: "center" },       // Research
+  { src: "/images/nanaade/nanaade-explorations-bento.png", pos: "center 0%" },        // Define: user journeys
+  { src: "/images/repmirror/repmirror-visual-explorations.jpg", pos: "center" },      // Explore: wireframes
+  { src: "/images/addicto/addicto-moreflows-1.png", pos: "center 10%" },              // Design: hi-fi flows
+  { src: "/images/nanaade/nanaade-explorations-bento.png", pos: "center 100%" },      // Systemise: style guide
+  { src: "/images/cleverfolks/cleverfolks-moreflows-1.png", pos: "center 0%" },       // Handoff: final flows
+];
 
 export default function StackCube({ active }: { active: number }) {
+  const all = active >= K - 1;
   return (
     <div aria-hidden="true" style={{ width: S, height: S, position: "relative", transformStyle: "preserve-3d" }}>
       <style>{`
@@ -27,7 +36,7 @@ export default function StackCube({ active }: { active: number }) {
         @keyframes sc-spin { from { transform: rotateY(-30deg); } to { transform: rotateY(330deg); } }
         .sc-slab { position: absolute; left: 0; top: 0; transform-style: preserve-3d;
           transform: translateY(calc((var(--i) - ${(K - 1) / 2}) * (${H}px + ${GAP}px * var(--e, 0)))); }
-        .sc-f { position: absolute; backface-visibility: hidden; background-color: #0F1917; background-repeat: no-repeat;
+        .sc-f { position: absolute; backface-visibility: hidden; opacity: var(--o, 1); background-color: #0F1917; background-repeat: no-repeat;
           outline: 1px solid rgba(236,241,234,0.14); outline-offset: -1px; transition: outline-color .3s ease, box-shadow .3s ease; }
         .sc-side { width: ${S}px; height: ${H}px; left: ${-S / 2}px; top: ${-H / 2}px; background-size: ${Math.round(S * 1.78)}px ${S}px; }
         .sc-cap { width: ${S}px; height: ${S}px; left: ${-S / 2}px; top: ${-S / 2}px; background-size: cover; background-position: center; }
@@ -37,7 +46,7 @@ export default function StackCube({ active }: { active: number }) {
       <div className="sc-group">
         <div className="sc-spin">
           {TOPS.map((top, i) => (
-            <div key={i} className={`sc-slab${i === active ? " on" : ""}`} style={{ ["--i" as string]: i }}>
+            <div key={i} data-slab={i} className={`sc-slab${i === active || all ? " on" : ""}`} style={{ ["--i" as string]: i }}>
               {/* four sides: each shows its slice of one project screen, so the assembled cube reads as whole images */}
               {SIDES.map((p, k) => (
                 <div
@@ -50,17 +59,14 @@ export default function StackCube({ active }: { active: number }) {
                   }}
                 />
               ))}
-              {/* top face: lime lid on the first slab, a project on the others */}
+              {/* top face: the step's process artifact; slab 0 also carries the lime lid, shown while the cube is assembled */}
               <div
                 className="sc-f sc-cap"
-                style={{
-                  transform: `rotateX(90deg) translateZ(${H / 2}px)`,
-                  ...(top
-                    ? { backgroundImage: `url(${opt(top.heroImage)})` }
-                    : { background: "linear-gradient(135deg, #E6FF8A, #D3FF3E 45%, #A9D61A)" }),
-                }}
+                style={{ transform: `rotateX(90deg) translateZ(${H / 2}px)`, backgroundImage: `url(${opt(top.src, 750)})`, backgroundPosition: top.pos, backgroundColor: "#F4F2EC" }}
               >
-                {!top && <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontFamily: "var(--font-display)", fontWeight: 900, fontStretch: "125%", fontSize: 110, color: "rgba(11,19,17,0.14)" }}>F</span>}
+                {i === 0 && (
+                  <span style={{ position: "absolute", inset: 0, opacity: "var(--lid, 1)", background: "linear-gradient(135deg, #E6FF8A, #D3FF3E 45%, #A9D61A)", display: "grid", placeItems: "center", fontFamily: "var(--font-display)", fontWeight: 900, fontStretch: "125%", fontSize: 110, color: "rgba(11,19,17,0.14)" }}>F</span>
+                )}
               </div>
               <div className="sc-f sc-cap" style={{ transform: `rotateX(-90deg) translateZ(${H / 2}px)`, background: "#050908" }} />
             </div>

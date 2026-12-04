@@ -24,30 +24,59 @@ export default function Process() {
   useEffect(() => {
     const el = root.current!, pn = panel.current!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const H = 40; // slab height in StackCube
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
     const apply = (p: number) => {
-      // explode over step 1→2, hold, reassemble over step 5→6
-      const e = smooth(p) * (1 - smooth(p - (N - 2)));
-      pn.style.setProperty("--e", e.toFixed(3));
-      pn.style.setProperty("--tilt", `${(-22 - 14 * e).toFixed(2)}deg`);
-      pn.style.setProperty("--fill", `${((p / (N - 1)) * 100).toFixed(2)}%`);
-      el.style.setProperty("--rail", `${((p / (N - 1)) * 100).toFixed(2)}%`);
+      // m: 0 = assembled cube, 1 = focus mode (one slab centred, the rest pushed out of frame).
+      // The cube opens on the way into step 1 and reassembles for step 6 (Handoff).
+      const m = smooth((p + 0.6) / 0.45) * (1 - smooth((p - (N - 2) - 0.3) / 0.45));
+      // focus snaps: each slab holds the centre for most of its step; the handover is quick
+      const k = Math.floor(Math.min(p, N - 2)), fr = Math.min(p, N - 2) - k;
+      const f = k + smooth((fr - 0.38) / 0.24);
+      pn.querySelectorAll<HTMLElement>("[data-slab]").forEach((slab) => {
+        const i = Number(slab.dataset.slab);
+        const d = i - f, ad = Math.abs(d);
+        const yF = d * 150 + Math.sign(d) * smooth(ad) * 380;   // neighbours fly up / down and out
+        const sF = 1 + 0.38 * (1 - smooth(ad));                  // focused slab grows
+        const oF = 1 - smooth(ad * 2.2);
+        const y = lerp((i - (N - 1) / 2) * H, yF, m);
+        slab.style.transform = `translateY(${y.toFixed(1)}px) scale3d(${lerp(1, sF, m).toFixed(3)}, ${lerp(1, sF, m).toFixed(3)}, ${lerp(1, sF, m).toFixed(3)})`;
+        slab.style.setProperty("--o", lerp(1, oF, m).toFixed(3));
+      });
+      pn.style.setProperty("--lid", (1 - m).toFixed(3));
+      pn.style.setProperty("--tilt", `${(-22 - 16 * m).toFixed(2)}deg`);
+      const pc = Math.max(0, Math.min(N - 1, p));
+      pn.style.setProperty("--fill", `${((pc / (N - 1)) * 100).toFixed(2)}%`);
+      el.style.setProperty("--rail", `${((pc / (N - 1)) * 100).toFixed(2)}%`);
       setActive(Math.min(N - 1, Math.max(0, Math.round(p))));
     };
-    apply(reduce ? 2 : 0);
+    apply(reduce ? 2 : -1);
     if (reduce) return;
 
+    // Position along the steps = where the viewport's middle line falls between step-card centres.
+    const cards = Array.from(el.querySelectorAll<HTMLElement>(".pr-step"));
+    const target = () => {
+      const L = window.innerHeight * (window.innerWidth < 960 ? 0.74 : 0.5); // phones: below the sticky panel
+      const c = cards.map((n) => { const r = n.getBoundingClientRect(); return r.top + r.height / 2; });
+      if (L <= c[0]) return Math.max(-1, (L - c[0]) / (c[1] - c[0]));
+      for (let i = 0; i < c.length - 1; i++) if (L < c[i + 1]) return i + (L - c[i]) / (c[i + 1] - c[i]);
+      return N - 1;
+    };
+    let cur = target();
+    apply(cur);
+    const tick = () => {
+      const t = target();
+      if (Math.abs(t - cur) < 0.0005) return;
+      cur += (t - cur) * 0.14;
+      apply(cur);
+    };
+    gsap.ticker.add(tick);
+
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: ".pr-steps",
-        start: "top 55%",
-        end: "bottom 60%",
-        scrub: 0.5,
-        onUpdate: (s) => apply(s.progress * (N - 1)),
-      });
       gsap.fromTo(".pr-title > span", { yPercent: 110 }, { yPercent: 0, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: ".pr-title", start: "top 85%" } });
       gsap.fromTo(".pr-panel", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".pr-grid", start: "top 80%" } });
     }, el);
-    return () => ctx.revert();
+    return () => { gsap.ticker.remove(tick); ctx.revert(); };
   }, []);
 
   return (
@@ -56,8 +85,8 @@ export default function Process() {
         .pr-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 56px; }
         .pr-title { font-size: clamp(56px, 8vw, 140px); margin: 14px 0 0; }
         .pr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 40px; align-items: start; }
-        .pr-steps { position: relative; padding-left: 44px; display: flex; flex-direction: column; gap: 8px; }
-        .pr-rail { position: absolute; left: 11px; top: 30px; bottom: 30px; width: 2px; background: var(--line); }
+        .pr-steps { position: relative; padding-left: 44px; padding-bottom: 22vh; display: flex; flex-direction: column; gap: 8px; }
+        .pr-rail { position: absolute; left: 11px; top: 30px; bottom: calc(22vh + 30px); width: 2px; background: var(--line); }
         .pr-rail::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: var(--rail, 0%); background: var(--lime); }
         .pr-step { position: relative; border-radius: var(--radius); padding: 28px; border: 1px solid transparent; transition: background-color .4s ease, border-color .4s ease, opacity .4s ease; opacity: .42; }
         .pr-step.on { background: var(--surface); border-color: var(--line); opacity: 1; }
