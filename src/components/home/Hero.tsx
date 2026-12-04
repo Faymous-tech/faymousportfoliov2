@@ -77,7 +77,7 @@ export default function Hero() {
               UI/UX Designer · <span className="live-dot" aria-hidden="true" /> Available for work
             </span>
             <h1 className="lead" style={{ margin: 0 }}>
-              <span className="mask h-line"><span data-in>Designing digital</span></span>
+              <span className="mask h-line"><span data-in>Designing digital</span></span>{" "}
               <span className="mask h-line"><span data-in>experiences <span style={{ color: "var(--lime)" }}>that matter.</span></span></span>
             </h1>
             <p className="h-fade" data-in style={{ margin: 0, maxWidth: 460, color: "var(--muted)", fontSize: 17 }}>

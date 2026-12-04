@@ -43,8 +43,8 @@ export default function About() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
           <h2 className="display ab-h" style={{ fontSize: "clamp(34px, 4.4vw, 76px)", margin: 0 }}>
-            <span className="mask"><span>Designer by day,</span></span>
-            <span className="mask"><span>The <span style={{ color: "var(--lime)" }}>Green Arrow</span></span></span>
+            <span className="mask"><span>Designer by day,</span></span>{" "}
+            <span className="mask"><span>The <span style={{ color: "var(--lime)" }}>Green Arrow</span></span></span>{" "}
             <span className="mask"><span>by night.</span></span>
           </h2>
           <p className="ab-text ab-text">
