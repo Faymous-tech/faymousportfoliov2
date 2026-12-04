@@ -78,6 +78,81 @@ function MoreProjects({ current }: { current: string }) {
   );
 }
 
+/* Project spec sheet: a "file card" in the project's colour with dot-matrix year,
+   oversized timeframe and chip rows, instead of a plain label/value list. */
+function SpecSheet({ project, index }: { project: (typeof projects)[number]; index: number }) {
+  const t = projectTheme(project.id);
+  const timeframe = "16 days";
+  const [num, unit] = [timeframe.split(" ")[0], timeframe.split(" ").slice(1).join(" ")];
+  const tools = (project.tools ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const cats = project.category.split("·").map((x) => x.trim());
+  const code = project.title.toUpperCase().split("").map((c) => c.charCodeAt(0));
+  const chip = (label: string) => (
+    <span key={label} className="mono" style={{ fontSize: 11, padding: "6px 10px", borderRadius: 99, border: "1px solid var(--line-strong)", color: "var(--text)", whiteSpace: "nowrap" }}>{label}</span>
+  );
+  const cell: React.CSSProperties = { padding: "18px 20px", display: "flex", flexDirection: "column", gap: 10, minWidth: 0 };
+  return (
+    <div className="spec" style={{ ["--pc" as string]: t.bg }}>
+      <style>{`
+        .spec { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: radial-gradient(120% 70% at 100% 100%, color-mix(in srgb, var(--pc) 18%, transparent), transparent 60%), var(--surface); }
+        .spec-grid { display: grid; grid-template-columns: 1fr 1fr; }
+        .spec-grid > div { border-top: 1px solid var(--line); }
+        .spec-grid > .bl { border-right: 1px solid var(--line); }
+        @media (max-width: 520px) { .spec-grid { grid-template-columns: 1fr; } .spec-grid > .bl { border-right: 0; } }
+        .spec-plus { position: absolute; font: 400 14px var(--font-mono); color: var(--subtle); }
+      `}</style>
+
+      {/* header band in the project colour */}
+      <div style={{ background: t.bg, color: t.text, padding: "18px 20px 20px", position: "relative" }}>
+        <div className="mono" style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+          <span>Project file</span><span>{pad2(index + 1)} / {pad2(projects.length)}</span>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, marginTop: 26 }}>
+          <span className="display" style={{ fontSize: "clamp(28px, 2.6vw, 40px)" }}>{project.title}</span>
+          {/* dot-matrix "barcode" generated from the project name */}
+          <svg width="92" height="26" viewBox="0 0 92 26" aria-hidden="true" style={{ flex: "none" }}>
+            {Array.from({ length: 23 }).flatMap((_, x) =>
+              Array.from({ length: 6 }).map((__, y) => ((code[x % code.length] >> y) & 1 ? <rect key={`${x}-${y}`} x={x * 4} y={y * 4 + 1} width="3" height="3" fill="currentColor" opacity={0.85} /> : null))
+            )}
+          </svg>
+        </div>
+      </div>
+
+      <div className="spec-grid">
+        <div className="bl" style={cell}>
+          <span className="mono" style={{ color: "var(--muted)" }}>Year</span>
+          <span style={{ color: t.bg }}><PixelNumber value={project.year} cell={6} gap={1.5} /></span>
+        </div>
+        <div style={cell}>
+          <span className="mono" style={{ color: "var(--muted)" }}>Timeframe</span>
+          <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+            <span className="display" style={{ fontSize: 50, lineHeight: 0.8 }}>{num}</span>
+            <span className="mono" style={{ color: "var(--text)" }}>{unit}</span>
+          </span>
+        </div>
+        <div style={{ ...cell, gridColumn: "1 / -1", flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <span className="mono" style={{ color: "var(--muted)" }}>Role</span>
+          <span style={{ fontSize: 18, fontWeight: 500, letterSpacing: "-0.01em" }}>{project.role ?? "UI/UX Designer"}</span>
+        </div>
+        <div className="bl" style={cell}>
+          <span className="mono" style={{ color: "var(--muted)" }}>Tools</span>
+          <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{tools.map(chip)}</span>
+        </div>
+        <div style={cell}>
+          <span className="mono" style={{ color: "var(--muted)" }}>Category</span>
+          <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{cats.map(chip)}</span>
+        </div>
+      </div>
+
+      <div className="mono" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "14px 20px", borderTop: "1px solid var(--line)", color: "var(--subtle)" }}>
+        <span>FA—{pad2(index + 1)}—{project.year}</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><span style={{ width: 8, height: 8, background: t.bg, borderRadius: 2 }} /> Case study</span>
+      </div>
+      <span className="spec-plus" style={{ right: 10, bottom: 46 }} aria-hidden="true">+</span>
+    </div>
+  );
+}
+
 export default function CaseStudyPage() {
   const params = useParams();
   const id = Array.isArray(params.id) ? params.id[0] : (params.id ?? "");
@@ -195,20 +270,7 @@ export default function CaseStudyPage() {
                 ))}
               </div>
               <div className="cs-meta" data-reveal>
-                <div style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "var(--radius)", padding: 28, display: "flex", flexDirection: "column", gap: 22 }}>
-                  {[
-                    { label: "Year", value: project.year },
-                    { label: "Timeframe", value: "16 days" },
-                    { label: "Tools", value: project.tools },
-                    { label: "Category", value: project.category },
-                  ].map(({ label, value }) => value ? (
-                    <div key={label} style={{ display: "flex", justifyContent: "space-between", gap: 16, borderBottom: "1px solid var(--line)", paddingBottom: 14 }}>
-                      <span className="mono" style={{ color: "var(--muted)" }}>{label}</span>
-                      <span style={{ textAlign: "right", fontWeight: 500 }}>{value}</span>
-                    </div>
-                  ) : null)}
-                  <span style={{ width: 44, height: 6, borderRadius: 9, background: t.bg }} aria-hidden="true" />
-                </div>
+                <SpecSheet project={project} index={index} />
               </div>
             </section>
           )}

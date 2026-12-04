@@ -7,6 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/site";
 
 const links = [
   { label: "Work", href: "/#work" },
+  { label: "Process", href: "/#process" },
   { label: "About", href: "/#about" },
   { label: "Contact", href: "/#contact" },
 ];

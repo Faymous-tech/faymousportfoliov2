@@ -37,8 +37,8 @@ export default function About() {
       `}</style>
       <div className="ab-grid">
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 32 }}>
-          <span className="mono" style={{ color: "var(--muted)" }}>(02) About</span>
-          <div className="ab-num" style={{ color: "var(--lime)" }}><PixelNumber value="02" cell={8} gap={2} /></div>
+          <span className="mono" style={{ color: "var(--muted)" }}>(03) About</span>
+          <div className="ab-num" style={{ color: "var(--lime)" }}><PixelNumber value="03" cell={8} gap={2} /></div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
           <h2 className="display ab-h" style={{ fontSize: "clamp(34px, 4.4vw, 76px)", margin: 0 }}>

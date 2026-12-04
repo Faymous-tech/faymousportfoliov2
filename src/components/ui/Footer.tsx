@@ -28,6 +28,7 @@ export default function Footer() {
           <nav aria-label="Footer" className="f-col">
             <span className="mono" style={{ color: "var(--muted)" }}>Pages</span>
             <Link href="/#work" className="u-link">Work</Link>
+            <Link href="/#process" className="u-link">Process</Link>
             <Link href="/#about" className="u-link">About</Link>
             <Link href="/#contact" className="u-link">Contact</Link>
           </nav>

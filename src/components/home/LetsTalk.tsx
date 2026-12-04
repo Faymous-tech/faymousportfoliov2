@@ -20,7 +20,7 @@ export default function LetsTalk({
   lines = ["Let's design", "something", "awesome."],
   description = "Have a project in mind? I'd love to hear about it. Let's build something worth remembering.",
   ctaText = "Get in touch",
-  label = "(03) Contact",
+  label = "(04) Contact",
 }: Props) {
   const root = useRef<HTMLElement>(null);
 
