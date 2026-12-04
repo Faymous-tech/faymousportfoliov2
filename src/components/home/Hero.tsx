@@ -46,23 +46,22 @@ export default function Hero() {
   return (
     <section ref={root} id="top" className="hero" style={{ position: "relative", minHeight: "100svh", overflow: "hidden", background: "var(--bg)" }}>
       <style>{`
-        .hero-in { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-top: 96px; padding-bottom: 32px; box-sizing: border-box; }
+        .hero-in { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-top: 72px; padding-bottom: 32px; box-sizing: border-box; }
         .h-field { position: absolute; inset: 0 0 18% 0; z-index: 0; -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
         .h-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 60% 45% at 50% 38%, rgba(11,19,17,0.55), rgba(11,19,17,0) 70%), linear-gradient(to top, var(--bg) 8%, rgba(11,19,17,0) 45%); }
-        .h-mark { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 32px); margin-top: clamp(24px, 8vh, 110px); }
+        .h-mark { flex: 1; display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 32px); padding: 16vh 5vw 3vh 0; }
         .h-word { font-size: clamp(40px, 6.9vw, 124px); }
         .h-left, .h-right { display: flex; flex-direction: column; }
-        .h-left { align-items: flex-end; }
-        .h-right { align-items: flex-start; }
+        .h-left, .h-right { align-items: center; }
         .h-block { background: var(--lime); color: var(--on-lime); padding: 0.06em 0.1em 0; margin: 0 -0.1em; }
-        .h-aside { display: block; overflow: hidden; font-family: var(--font-sans); font-weight: 400; font-size: clamp(18px, 2vw, 34px); letter-spacing: -0.02em; line-height: 1.2; color: var(--muted); margin-top: 0.35em; }
+        .h-aside { display: block; overflow: hidden; font-family: var(--font-sans); font-weight: 500; font-size: clamp(14px, 1.45vw, 26px); text-transform: uppercase; letter-spacing: 0.6em; padding-left: 0.6em; line-height: 1.4; color: var(--muted); margin-top: 0.9em; text-align: center; }
         .h-aside-in { display: inline-block; }
-        .h-hi .h-wave { color: var(--lime); display: inline-block; transform-origin: 30% 80%; }
+        .h-hi .h-wave { display: inline-block; transform-origin: 30% 80%; }
         .h-aside-mob { display: none; }
-        .h-bottom { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-top: 48px; }
+        .h-bottom { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-top: 16px; }
         .h-right-col { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; text-align: right; }
         @media (max-width: 860px) {
-          .h-mark { flex-direction: column; gap: 10px; margin-top: 24px; }
+          .h-mark { flex-direction: column; gap: 10px; padding: 32px 0 8px; }
           .h-word { font-size: clamp(40px, 13.4vw, 96px); }
           .h-left, .h-right { align-items: center; }
           .h-aside-desk { display: none; }

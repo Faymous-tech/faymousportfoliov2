@@ -108,7 +108,7 @@ export default function DotField({ className, style }: { className?: string; sty
       if (!visible || t - last < 33) return;   // ~30fps
       last = t;
       if (t > nextRing) {
-        rings.push({ x: w * (w < 768 ? 0.2 + Math.random() * 0.5 : 0.52 + Math.random() * 0.36), y: h * (w < 768 ? 0.62 + Math.random() * 0.2 : 0.46 + Math.random() * 0.18), r: 50 + Math.random() * 90, born: t, tag: TAGS[tagIdx++ % TAGS.length], color: Math.random() > 0.5 ? "#7CF3B9" : "#FF5FA2" });
+        rings.push({ x: w * (w < 768 ? 0.2 + Math.random() * 0.5 : 0.52 + Math.random() * 0.36), y: h * (w < 768 ? 0.62 + Math.random() * 0.2 : 0.66 + Math.random() * 0.12), r: 50 + Math.random() * 90, born: t, tag: TAGS[tagIdx++ % TAGS.length], color: Math.random() > 0.5 ? "#7CF3B9" : "#FF5FA2" });
         nextRing = t + 2200 + Math.random() * 1400;
       }
       if (t > nextGlitch) {
