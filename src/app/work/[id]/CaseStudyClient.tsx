@@ -169,12 +169,30 @@ export default function CaseStudyPage() {
       gsap.fromTo(".cs-hero-img", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.4, ease: "power2.out", delay: 0.25 });
       gsap.to(".cs-water", { xPercent: -12, ease: "none", scrollTrigger: { trigger: ".cs-hero", start: "top top", end: "bottom top", scrub: true } });
       gsap.to(".cs-hero-img", { yPercent: -8, ease: "none", scrollTrigger: { trigger: ".cs-hero", start: "top top", end: "bottom top", scrub: true } });
-      // Soft, once-only reveals: slow ease, small travel, never re-hidden when scrolling back
-      gsap.set("[data-reveal]", { opacity: 0, y: 24 });
-      ScrollTrigger.batch("[data-reveal]", {
-        start: "top 92%",
+      // Scroll-in reveals, tuned to be easy on the eyes:
+      // - movement and brightness run on separate curves: the glide is long and decelerating,
+      //   the fade is gradual (no fast ramp to full white)
+      // - framed images wipe open from the bottom instead of fading
+      // - each element animates once; nothing is re-hidden when scrolling back up
+      const els = gsap.utils.toArray<HTMLElement>("[data-reveal]");
+      const isMedia = (el: HTMLElement) => !!el.querySelector("img, video") && el.offsetHeight > 160;
+      els.forEach((el) => {
+        if (isMedia(el)) gsap.set(el, { clipPath: "inset(18% 0% 0% 0% round 28px)", y: 70, opacity: 0.001 });
+        else gsap.set(el, { y: 56, opacity: 0 });
+      });
+      ScrollTrigger.batch(els, {
+        start: "top 86%",
         once: true,
-        onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 1.3, ease: "power1.out", stagger: 0.15, overwrite: true }),
+        interval: 0.12,
+        onEnter: (batch) => {
+          batch.forEach((el, i) => {
+            const delay = i * 0.12;
+            const media = isMedia(el as HTMLElement);
+            gsap.to(el, { y: 0, duration: 1.6, ease: "power3.out", delay, overwrite: "auto" });
+            gsap.to(el, { opacity: 1, duration: media ? 0.9 : 1.4, ease: "sine.inOut", delay });
+            if (media) gsap.to(el, { clipPath: "inset(0% 0% 0% 0% round 28px)", duration: 1.5, ease: "power3.out", delay });
+          });
+        },
       });
     }, root);
     return () => ctx.revert();
