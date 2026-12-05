@@ -307,100 +307,32 @@ export const CASE_FIGURES: Record<string, { visual: Fig[]; flows: Fig[] }> = {
         "caption": "Component library."
       },
       {
-        "src": "/images/dexcimal/mf/04-wf.webp",
-        "w": 424,
-        "h": 437,
-        "span": "third",
-        "caption": "Dashboard wireframe.",
-        "fit": "contain"
+        "src": "/images/dexcimal/mf/04-discovery.webp",
+        "w": 923,
+        "h": 544,
+        "span": "half",
+        "caption": "Wireframes: dashboard and property marketplace."
       },
       {
-        "src": "/images/dexcimal/mf/05-wf.webp",
-        "w": 425,
-        "h": 437,
-        "span": "third",
-        "caption": "Property marketplace wireframe.",
-        "fit": "contain"
+        "src": "/images/dexcimal/mf/05-property-payment.webp",
+        "w": 1185,
+        "h": 544,
+        "span": "half",
+        "caption": "Wireframes: property detail, reservation and payment method modals."
       },
       {
-        "src": "/images/dexcimal/mf/06-wf.webp",
-        "w": 425,
-        "h": 480,
-        "span": "third",
-        "caption": "Property detail wireframe.",
-        "fit": "contain"
+        "src": "/images/dexcimal/mf/06-ownership.webp",
+        "w": 2298,
+        "h": 494,
+        "span": "full",
+        "caption": "Wireframes: ownership tabs for overview, mortgage details, payment schedule, documents and payment history."
       },
       {
-        "src": "/images/dexcimal/mf/07-wf.webp",
-        "w": 687,
-        "h": 220,
-        "span": "third",
-        "caption": "Reserve property and payment method modals.",
-        "fit": "contain"
-      },
-      {
-        "src": "/images/dexcimal/mf/08-wf.webp",
-        "w": 424,
-        "h": 438,
-        "span": "third",
-        "caption": "Property overview, with ownership tabs.",
-        "fit": "contain"
-      },
-      {
-        "src": "/images/dexcimal/mf/09-wf.webp",
-        "w": 425,
-        "h": 438,
-        "span": "third",
-        "caption": "Mortgage details wireframe.",
-        "fit": "contain"
-      },
-      {
-        "src": "/images/dexcimal/mf/10-wf.webp",
-        "w": 425,
-        "h": 438,
-        "span": "third",
-        "caption": "Payment schedule wireframe.",
-        "fit": "contain"
-      },
-      {
-        "src": "/images/dexcimal/mf/11-wf.webp",
-        "w": 426,
-        "h": 438,
-        "span": "third",
-        "caption": "Ownership summary and documents wireframe.",
-        "fit": "contain"
-      },
-      {
-        "src": "/images/dexcimal/mf/12-wf.webp",
-        "w": 425,
-        "h": 438,
-        "span": "third",
-        "caption": "Payment history wireframe.",
-        "fit": "contain"
-      },
-      {
-        "src": "/images/dexcimal/mf/13-wf.webp",
-        "w": 424,
-        "h": 399,
-        "span": "third",
-        "caption": "My portfolio wireframe.",
-        "fit": "contain"
-      },
-      {
-        "src": "/images/dexcimal/mf/14-wf.webp",
-        "w": 425,
-        "h": 399,
-        "span": "third",
-        "caption": "Reservations wireframe.",
-        "fit": "contain"
-      },
-      {
-        "src": "/images/dexcimal/mf/15-wf.webp",
-        "w": 468,
-        "h": 194,
-        "span": "third",
-        "caption": "Complete purchase and payment modals.",
-        "fit": "contain"
+        "src": "/images/dexcimal/mf/07-portfolio.webp",
+        "w": 1380,
+        "h": 455,
+        "span": "full",
+        "caption": "Wireframes: my portfolio, reservations and purchase modals."
       }
     ]
   },
