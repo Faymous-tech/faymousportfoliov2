@@ -206,81 +206,46 @@ export const CASE_FIGURES: Record<string, { visual: Fig[]; flows: Fig[] }> = {
   "dexcimal": {
     "visual": [
       {
-        "src": "/images/dexcimal/ve/01-hero.webp",
-        "w": 2400,
-        "h": 1183,
+        "src": "/images/dexcimal/ve/01-home-top.webp",
+        "w": 2160,
+        "h": 3064,
+        "span": "half",
+        "caption": "Homepage redesign: hero, key numbers and mortgage-ready listings."
+      },
+      {
+        "src": "/images/dexcimal/ve/02-home-middle.webp",
+        "w": 2160,
+        "h": 4810,
+        "span": "half",
+        "caption": "Homepage redesign: why Dexcimal, coverage, how it works and the affordability calculator."
+      },
+      {
+        "src": "/images/dexcimal/ve/03-home-bottom.webp",
+        "w": 2160,
+        "h": 4574,
+        "span": "half",
+        "caption": "Homepage redesign: recommended homes, testimonials, FAQs and closing call to action."
+      },
+      {
+        "src": "/images/dexcimal/ve/05-marketplace.webp",
+        "w": 2160,
+        "h": 2218,
+        "span": "half",
+        "caption": "Property marketplace."
+      },
+      {
+        "src": "/images/dexcimal/ve/04-signup.webp",
+        "w": 2160,
+        "h": 1536,
         "span": "full",
-        "caption": "Hero: homeownership in months, not decades."
+        "caption": "Sign-up screen."
       },
       {
-        "src": "/images/dexcimal/ve/02-about.webp",
-        "w": 2400,
-        "h": 1025,
-        "span": "half",
-        "caption": "About and key numbers, with verification partners."
-      },
-      {
-        "src": "/images/dexcimal/ve/03-listings.webp",
-        "w": 2400,
-        "h": 1197,
-        "span": "half",
-        "caption": "Mortgage-ready listings."
-      },
-      {
-        "src": "/images/dexcimal/ve/04-financing.webp",
-        "w": 2400,
-        "h": 1033,
+        "src": "/images/dexcimal/ve/06-property-detail.webp",
+        "w": 2160,
+        "h": 2804,
         "span": "full",
-        "caption": "Why Dexcimal: four reasons financing works around the buyer."
-      },
-      {
-        "src": "/images/dexcimal/ve/05-coverage.webp",
-        "w": 2400,
-        "h": 1412,
-        "span": "half",
-        "caption": "Coverage across Nigeria, with headline stats."
-      },
-      {
-        "src": "/images/dexcimal/ve/06-how-it-works.webp",
-        "w": 2400,
-        "h": 1358,
-        "span": "half",
-        "caption": "How Dexcimal works, in five steps."
-      },
-      {
-        "src": "/images/dexcimal/ve/07-calculator.webp",
-        "w": 2400,
-        "h": 1542,
-        "span": "full",
-        "caption": "Affordability calculator."
-      },
-      {
-        "src": "/images/dexcimal/ve/08-recommended.webp",
-        "w": 2400,
-        "h": 1233,
-        "span": "half",
-        "caption": "Recommended homes."
-      },
-      {
-        "src": "/images/dexcimal/ve/09-testimonials.webp",
-        "w": 2400,
-        "h": 1175,
-        "span": "half",
-        "caption": "Testimonials."
-      },
-      {
-        "src": "/images/dexcimal/ve/10-faq.webp",
-        "w": 2400,
-        "h": 1092,
-        "span": "half",
-        "caption": "Frequently asked questions."
-      },
-      {
-        "src": "/images/dexcimal/ve/11-cta-footer.webp",
-        "w": 2400,
-        "h": 1582,
-        "span": "half",
-        "caption": "Closing call to action and footer."
+        "caption": "Property detail: overview, features and actions."
       }
     ],
     "flows": [
