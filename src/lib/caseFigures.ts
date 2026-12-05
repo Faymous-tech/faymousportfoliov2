@@ -129,10 +129,17 @@ export const CASE_FIGURES: Record<string, { visual: Fig[]; flows: Fig[] }> = {
         "caption": "User journeys: four user groups (jobseekers, employers, students and universities) on one platform."
       },
       {
-        "src": "/images/nanaade/ve/02-homepage-evolution.webp",
-        "w": 916,
-        "h": 444,
-        "span": "half",
+        "src": "/images/nanaade/ve/02-wireframes.webp",
+        "w": 3200,
+        "h": 3238,
+        "span": "full",
+        "caption": "Low-fidelity wireframes: jobseeker and hirer homepages."
+      },
+      {
+        "src": "/images/nanaade/ve/03-homepage-evolution.webp",
+        "w": 3200,
+        "h": 4713,
+        "span": "full",
         "caption": "Homepage evolution: wireframe, high-fidelity iteration and final design."
       },
       {
@@ -141,13 +148,6 @@ export const CASE_FIGURES: Record<string, { visual: Fig[]; flows: Fig[] }> = {
         "h": 779,
         "span": "half",
         "caption": "Navigation mega-menu explorations for each user group."
-      },
-      {
-        "src": "/images/nanaade/ve/04-lofi-layouts.webp",
-        "w": 476,
-        "h": 303,
-        "span": "half",
-        "caption": "Early low-fidelity page layouts."
       },
       {
         "src": "/images/nanaade/ve/05-section-explorations.webp",
@@ -175,31 +175,45 @@ export const CASE_FIGURES: Record<string, { visual: Fig[]; flows: Fig[] }> = {
       },
       {
         "src": "/images/nanaade/mf/02-home.webp",
-        "w": 777,
-        "h": 2812,
+        "w": 2160,
+        "h": 9383,
         "span": "half",
         "caption": "Homepage."
       },
       {
         "src": "/images/nanaade/mf/03-jobseekers.webp",
-        "w": 784,
-        "h": 2866,
+        "w": 2160,
+        "h": 8200,
         "span": "third",
         "caption": "Jobseekers page."
       },
       {
-        "src": "/images/nanaade/mf/04-employers.webp",
-        "w": 1879,
-        "h": 3183,
+        "src": "/images/nanaade/mf/04-students.webp",
+        "w": 2160,
+        "h": 9037,
+        "span": "third",
+        "caption": "Students page."
+      },
+      {
+        "src": "/images/nanaade/mf/05-employers.webp",
+        "w": 1276,
+        "h": 8000,
         "span": "third",
         "caption": "Employers page."
       },
       {
-        "src": "/images/nanaade/mf/05-universities.webp",
-        "w": 777,
-        "h": 2690,
-        "span": "third",
+        "src": "/images/nanaade/mf/06-universities.webp",
+        "w": 2160,
+        "h": 8416,
+        "span": "half",
         "caption": "Universities page."
+      },
+      {
+        "src": "/images/nanaade/mf/07-about.webp",
+        "w": 2160,
+        "h": 6192,
+        "span": "half",
+        "caption": "About page."
       }
     ]
   },
