@@ -13,6 +13,7 @@ const SIZES: Record<Fig["span"], string> = {
   full: "(max-width: 700px) 100vw, 92vw",
   half: "(max-width: 700px) 100vw, 46vw",
   third: "(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 31vw",
+  twothird: "(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 62vw",
   quarter: "(max-width: 700px) 50vw, (max-width: 1000px) 33vw, 23vw",
 };
 
@@ -22,6 +23,7 @@ const CSS = `
   .fg-full { grid-column: span 12; --cap: min(80vh, 860px); }
   .fg-half { grid-column: span 6; --cap: min(74vh, 720px); }
   .fg-third { grid-column: span 4; --cap: 600px; }
+  .fg-twothird { grid-column: span 8; --cap: 600px; }
   .fg-quarter { grid-column: span 3; --cap: 520px; }
   .fg-frame { flex: 1; display: flex; flex-direction: column; position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; cursor: zoom-in; transition: border-color .4s ease; }
   .fg-frame:hover, .fg-frame:focus-visible { border-color: var(--line-strong); outline: none; }
@@ -39,10 +41,10 @@ const CSS = `
   .fg-frame:hover .fg-zoom { background: var(--lime); color: var(--on-lime); transform: scale(1.06); }
   .fg-hint { position: absolute; left: 20px; bottom: 20px; z-index: 2; font-size: 11px; padding: 6px 10px; border-radius: 99px; background: rgba(11,19,17,.78); color: var(--text); border: 1px solid var(--line-strong); pointer-events: none; transition: opacity .5s ease; }
   .fg .cs-cap { margin-top: 14px; }
-  @media (max-width: 1000px) { .fg-third { grid-column: span 6; } .fg-quarter { grid-column: span 4; } }
+  @media (max-width: 1000px) { .fg-third, .fg-twothird { grid-column: span 6; } .fg-quarter { grid-column: span 4; } }
   @media (max-width: 700px) {
     .fg-grid { gap: 28px 12px; }
-    .fg-full, .fg-half, .fg-third { grid-column: span 12; --cap: 62vh; }
+    .fg-full, .fg-half, .fg-third, .fg-twothird { grid-column: span 12; --cap: 62vh; }
     .fg-quarter, .fg-phone { grid-column: span 6; --cap: 380px; }
     .fg-zoom { top: 16px; right: 16px; width: 34px; height: 34px; }
     .fg-hint { left: 16px; bottom: 16px; }

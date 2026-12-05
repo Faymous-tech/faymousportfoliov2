@@ -1,6 +1,6 @@
 // Generated from the case-study composites: one artifact per frame.
 // Used only by the Visual explorations and More flows sections.
-export type FigSpan = "full" | "half" | "third" | "quarter";
+export type FigSpan = "full" | "half" | "third" | "twothird" | "quarter";
 export type Fig = { src: string; w: number; h: number; span: FigSpan; caption: string; fit?: "contain" | "cover" | "strip"; sh?: number };
 
 export const CASE_FIGURES: Record<string, { visual: Fig[]; flows: Fig[] }> = {
@@ -304,52 +304,34 @@ export const CASE_FIGURES: Record<string, { visual: Fig[]; flows: Fig[] }> = {
   "repmirror": {
     "visual": [
       {
-        "src": "/images/repmirror/ve/01-screen.webp",
-        "w": 498,
-        "h": 1070,
-        "span": "third",
-        "caption": "Welcome screen.",
-        "fit": "contain"
+        "src": "/images/repmirror/ve/07-app-flow-strip.webp",
+        "w": 5844,
+        "h": 1592,
+        "span": "full",
+        "caption": "App flow, left to right: welcome, onboarding, trainer voice, exercise library, workout detail, live form tracking on a push-up and an arm bike, then rest between sets.",
+        "fit": "strip",
+        "sh": 640
       },
       {
-        "src": "/images/repmirror/ve/02-screen.webp",
-        "w": 498,
-        "h": 1070,
+        "src": "/images/repmirror/ve/08-progress.webp",
+        "w": 1290,
+        "h": 5196,
         "span": "third",
-        "caption": "Onboarding: train smarter with just your phone.",
-        "fit": "contain"
+        "caption": "Progress: reps logged, weight history, average form accuracy, streaks and recent exercises."
       },
       {
-        "src": "/images/repmirror/ve/03-screen.webp",
-        "w": 498,
-        "h": 1070,
-        "span": "third",
-        "caption": "Choosing the trainer voice.",
-        "fit": "contain"
+        "src": "/images/repmirror/ve/09-website-desktop.webp",
+        "w": 1692,
+        "h": 8000,
+        "span": "twothird",
+        "caption": "Marketing website, desktop: how it works, features, exercise library, pricing, testimonials and FAQ."
       },
       {
-        "src": "/images/repmirror/ve/04-screen.webp",
-        "w": 498,
-        "h": 1070,
-        "span": "third",
-        "caption": "Exercise library, filtered by muscle group.",
-        "fit": "contain"
-      },
-      {
-        "src": "/images/repmirror/ve/05-screen.webp",
-        "w": 498,
-        "h": 1070,
-        "span": "third",
-        "caption": "Workout detail: Arm Beginner.",
-        "fit": "contain"
-      },
-      {
-        "src": "/images/repmirror/ve/06-screen.webp",
-        "w": 498,
-        "h": 1070,
-        "span": "third",
-        "caption": "Live form tracking during a push-up.",
-        "fit": "contain"
+        "src": "/images/repmirror/ve/10-website-mobile.webp",
+        "w": 2400,
+        "h": 4083,
+        "span": "full",
+        "caption": "Marketing website on mobile: home, about us, blog and article pages."
       }
     ],
     "flows": [
