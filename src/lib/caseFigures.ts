@@ -143,20 +143,6 @@ export const CASE_FIGURES: Record<string, { visual: Fig[]; flows: Fig[] }> = {
         "caption": "Homepage evolution: wireframe, high-fidelity iteration and final design."
       },
       {
-        "src": "/images/nanaade/ve/03-mega-menus.webp",
-        "w": 566,
-        "h": 779,
-        "span": "half",
-        "caption": "Navigation mega-menu explorations for each user group."
-      },
-      {
-        "src": "/images/nanaade/ve/05-section-explorations.webp",
-        "w": 409,
-        "h": 303,
-        "span": "half",
-        "caption": "High-fidelity section explorations."
-      },
-      {
         "src": "/images/nanaade/ve/06-style-guide.webp",
         "w": 1513,
         "h": 750,
