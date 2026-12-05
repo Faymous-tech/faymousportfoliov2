@@ -79,6 +79,21 @@ function Figure({ fig, n, title, onOpen }: { fig: Fig; n: number; title: string;
     return () => { ro.disconnect(); img?.removeEventListener("load", check); };
   }, [fig.fit, strip]);
 
+  // A tall frame keeps the wheel only while it can still scroll that way. At its top or bottom
+  // the wheel goes back to Lenis, so the page carries on without moving the mouse out of the frame.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || fig.fit) return;
+    const wheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const room = e.deltaY > 0 ? el.scrollHeight - el.clientHeight - el.scrollTop > 1 : el.scrollTop > 1;
+      if (room) el.setAttribute("data-lenis-prevent", "");
+      else el.removeAttribute("data-lenis-prevent");
+    };
+    el.addEventListener("wheel", wheel, { passive: true });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [fig.fit]);
+
   // Mouse users can drag a strip sideways; a drag never opens the viewer.
   useEffect(() => {
     const el = scroller.current;
@@ -107,7 +122,7 @@ function Figure({ fig, n, title, onOpen }: { fig: Fig; n: number; title: string;
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
       >
         <span className="fg-zoom"><ZoomIcon /></span>
-        <div ref={scroller} className={`fg-scroll${mode}`} style={fig.fit === "cover" ? ({ ["--ar" as string]: `${fig.w} / ${fig.h}` } as React.CSSProperties) : fig.sh ? ({ ["--sh" as string]: `${fig.sh}px` } as React.CSSProperties) : undefined} data-lenis-prevent={fig.fit ? undefined : true} onScroll={() => !scrolled && setScrolled(true)}>
+        <div ref={scroller} className={`fg-scroll${mode}`} style={fig.fit === "cover" ? ({ ["--ar" as string]: `${fig.w} / ${fig.h}` } as React.CSSProperties) : fig.sh ? ({ ["--sh" as string]: `${fig.sh}px` } as React.CSSProperties) : undefined} onScroll={() => !scrolled && setScrolled(true)}>
           <Image src={fig.src} alt={`${title} — ${fig.caption}`} width={fig.w} height={fig.h} sizes={SIZES[fig.span]} quality={85} unoptimized={strip} draggable={false} />
         </div>
         {overflow && <span className="fg-hint mono" style={{ opacity: scrolled ? 0 : 1 }} aria-hidden="true">{strip ? "↔ Drag or scroll" : "↕ Scroll"}</span>}

@@ -188,20 +188,18 @@ export default function CaseStudyPage() {
         if (isMedia(el)) gsap.set(el, { clipPath: "inset(18% 0% 0% 0% round 28px)", y: 70, opacity: 0.001 });
         else gsap.set(el, { y: 56, opacity: 0 });
       });
-      ScrollTrigger.batch(els, {
-        start: "top 86%",
-        once: true,
-        interval: 0.12,
-        onEnter: (batch) => {
-          batch.forEach((el, i) => {
-            const delay = i * 0.12;
-            const media = isMedia(el as HTMLElement);
-            gsap.to(el, { y: 0, duration: 1.6, ease: "power3.out", delay, overwrite: "auto" });
-            gsap.to(el, { opacity: 1, duration: media ? 0.9 : 1.4, ease: "sine.inOut", delay });
-            if (media) gsap.to(el, { clipPath: "inset(0% 0% 0% 0% round 28px)", duration: 1.5, ease: "power3.out", delay });
-          });
-        },
-      });
+      const reveal = (batch: Element[]) => {
+        batch.forEach((el, i) => {
+          const delay = i * 0.12;
+          const media = isMedia(el as HTMLElement);
+          gsap.to(el, { y: 0, duration: 1.6, ease: "power3.out", delay, overwrite: "auto" });
+          gsap.to(el, { opacity: 1, duration: media ? 0.9 : 1.4, ease: "sine.inOut", delay });
+          if (media) gsap.to(el, { clipPath: "inset(0% 0% 0% 0% round 28px)", duration: 1.5, ease: "power3.out", delay });
+        });
+      };
+      // onLeave covers a jump straight past an element (fast fling, anchor link, reload mid-page):
+      // with `once`, the trigger is gone after that, so it must reveal then or stay hidden for good.
+      ScrollTrigger.batch(els, { start: "top 86%", once: true, interval: 0.12, onEnter: reveal, onLeave: reveal });
     }, root);
     return () => ctx.revert();
   }, [id]);
