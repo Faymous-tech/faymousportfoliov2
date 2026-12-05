@@ -32,6 +32,9 @@ const CSS = `
   .fg-contain > img { width: auto; max-width: 100%; max-height: calc(var(--cap) - 28px); margin: auto; border-radius: 10px; }
   .fg-cover { position: relative; min-height: 300px; aspect-ratio: var(--ar); overflow: hidden; }
   .fg-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; }
+  .fg-strip { flex: none; height: var(--sh, 460px); max-height: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; cursor: grab; }
+  .fg-strip.drag { cursor: grabbing; user-select: none; }
+  .fg-strip > img { width: auto; height: 100%; max-width: none; margin: 0; -webkit-user-drag: none; }
   .fg-zoom { position: absolute; top: 20px; right: 20px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(11,19,17,.72); color: var(--text); border: 1px solid var(--line-strong); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background .3s ease, color .3s ease, transform .4s var(--ease-out); pointer-events: none; }
   .fg-frame:hover .fg-zoom { background: var(--lime); color: var(--on-lime); transform: scale(1.06); }
   .fg-hint { position: absolute; left: 20px; bottom: 20px; z-index: 2; font-size: 11px; padding: 6px 10px; border-radius: 99px; background: rgba(11,19,17,.78); color: var(--text); border: 1px solid var(--line-strong); pointer-events: none; transition: opacity .5s ease; }
@@ -43,6 +46,7 @@ const CSS = `
     .fg-quarter, .fg-phone { grid-column: span 6; --cap: 380px; }
     .fg-zoom { top: 16px; right: 16px; width: 34px; height: 34px; }
     .fg-hint { left: 16px; bottom: 16px; }
+    .fg-strip { --sh: 300px; }
     .fg-quarter .cs-cap, .fg-phone .cs-cap { flex-direction: column; gap: 4px; font-size: 11px; }
   }
   /* on touch screens let the page carry on scrolling once a frame reaches its end */
@@ -60,19 +64,36 @@ function Figure({ fig, n, title, onOpen }: { fig: Fig; n: number; title: string;
   const [overflow, setOverflow] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  const strip = fig.fit === "strip";
+  const dragged = useRef(false);
+
   useEffect(() => {
     const el = scroller.current;
-    if (!el || fig.fit) return;
-    const check = () => setOverflow(el.scrollHeight > el.clientHeight + 4);
+    if (!el || (fig.fit && !strip)) return;
+    const check = () => setOverflow(strip ? el.scrollWidth > el.clientWidth + 4 : el.scrollHeight > el.clientHeight + 4);
     const ro = new ResizeObserver(check);
     ro.observe(el);
     const img = el.querySelector("img");
     img?.addEventListener("load", check);
     check();
     return () => { ro.disconnect(); img?.removeEventListener("load", check); };
-  }, [fig.fit]);
+  }, [fig.fit, strip]);
 
-  const mode = fig.fit === "contain" ? " fg-contain" : fig.fit === "cover" ? " fg-cover" : "";
+  // Mouse users can drag a strip sideways; a drag never opens the viewer.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || !strip) return;
+    let x0 = 0, s0 = 0, down = false;
+    const dn = (e: PointerEvent) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; dragged.current = false; x0 = e.clientX; s0 = el.scrollLeft; };
+    const mv = (e: PointerEvent) => { if (!down) return; const dx = e.clientX - x0; if (Math.abs(dx) > 5) { dragged.current = true; el.classList.add("drag"); } if (dragged.current) el.scrollLeft = s0 - dx; };
+    const up = () => { down = false; el.classList.remove("drag"); };
+    el.addEventListener("pointerdown", dn);
+    window.addEventListener("pointermove", mv);
+    window.addEventListener("pointerup", up);
+    return () => { el.removeEventListener("pointerdown", dn); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); };
+  }, [strip]);
+
+  const mode = fig.fit === "contain" ? " fg-contain" : fig.fit === "cover" ? " fg-cover" : strip ? " fg-strip" : "";
   return (
     <figure className={`fg fg-${fig.span}${fig.fit === "contain" && fig.h / fig.w > 1.6 ? " fg-phone" : ""}`}>
       <div
@@ -82,14 +103,14 @@ function Figure({ fig, n, title, onOpen }: { fig: Fig; n: number; title: string;
         tabIndex={0}
         data-cursor="view"
         aria-label={`${figLabel(n)}: ${fig.caption} Open full size`}
-        onClick={onOpen}
+        onClick={() => { if (dragged.current) { dragged.current = false; return; } onOpen(); }}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
       >
         <span className="fg-zoom"><ZoomIcon /></span>
         <div ref={scroller} className={`fg-scroll${mode}`} style={fig.fit === "cover" ? ({ ["--ar" as string]: `${fig.w} / ${fig.h}` } as React.CSSProperties) : undefined} data-lenis-prevent={fig.fit ? undefined : true} onScroll={() => !scrolled && setScrolled(true)}>
-          <Image src={fig.src} alt={`${title} — ${fig.caption}`} width={fig.w} height={fig.h} sizes={SIZES[fig.span]} />
+          <Image src={fig.src} alt={`${title} — ${fig.caption}`} width={fig.w} height={fig.h} sizes={SIZES[fig.span]} quality={85} unoptimized={strip} draggable={false} />
         </div>
-        {overflow && <span className="fg-hint mono" style={{ opacity: scrolled ? 0 : 1 }} aria-hidden="true">↕ Scroll</span>}
+        {overflow && <span className="fg-hint mono" style={{ opacity: scrolled ? 0 : 1 }} aria-hidden="true">{strip ? "↔ Drag or scroll" : "↕ Scroll"}</span>}
       </div>
       <figcaption data-reveal className="cs-cap mono">
         <span style={{ color: "var(--lime)", whiteSpace: "nowrap" }}>{figLabel(n)}</span>
@@ -161,9 +182,20 @@ export function Lightbox({ figs, index, first, title, onClose, onNav }: {
 
   useLayoutEffect(() => { body.current?.scrollTo(0, 0); }, [index]);
 
+  // In the viewer the page is locked, so a vertical wheel can safely pan a strip sideways.
+  const isStrip = index !== null && figs[index]?.fit === "strip";
+  useEffect(() => {
+    const el = body.current;
+    if (!el || !isStrip) return;
+    const wheel = (e: WheelEvent) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); el.scrollLeft += e.deltaY; } };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [isStrip, index]);
+
   if (index === null) return null;
   const fig = figs[index];
   const tall = fig.h / fig.w > 1.15;
+  const strip = fig.fit === "strip";
 
   return (
     <div className={`lb${shown ? " on" : ""}`} role="dialog" aria-modal="true" aria-label={`${figLabel(first + index)}: ${fig.caption}`}>
@@ -182,6 +214,8 @@ export function Lightbox({ figs, index, first, title, onClose, onNav }: {
         .lb-fit img { max-width: 100%; max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); width: auto; height: auto; }
         .lb-tall { width: min(1100px, 100%, var(--nw)); }
         .lb-tall img { width: 100%; height: auto; }
+        .lb-strip { margin: auto 0; height: calc(100vh - 180px); height: calc(100dvh - 180px); flex: none; }
+        .lb-strip img { height: 100%; width: auto; max-width: none; }
         .lb-nav { position: fixed; top: 50%; z-index: 2; transform: translateY(-50%); background: rgba(11,19,17,.8); }
         @media (max-width: 700px) { .lb-nav { top: auto; bottom: 16px; transform: none; } .lb-body { padding-bottom: 84px; } .lb-count { display: none; } }
       `}</style>
@@ -196,8 +230,8 @@ export function Lightbox({ figs, index, first, title, onClose, onNav }: {
         </button>
       </div>
       <div ref={body} className="lb-body" data-lenis-prevent onClick={(e) => { if (!(e.target as HTMLElement).closest("img")) onClose(); }}>
-        <div className={`lb-img ${tall ? "lb-tall" : "lb-fit"}`} style={{ ["--nw" as string]: `${Math.round(fig.w * 1.6)}px` } as React.CSSProperties}>
-          <Image key={fig.src} src={fig.src} alt={`${title} — ${fig.caption}`} width={fig.w} height={fig.h} sizes={tall ? "(max-width: 1100px) 100vw, 1100px" : "100vw"} priority />
+        <div className={`lb-img ${strip ? "lb-strip" : tall ? "lb-tall" : "lb-fit"}`} style={{ ["--nw" as string]: `${Math.round(fig.w * 1.6)}px` } as React.CSSProperties}>
+          <Image key={fig.src} src={fig.src} alt={`${title} — ${fig.caption}`} width={fig.w} height={fig.h} sizes={tall ? "(max-width: 1100px) 100vw, 1100px" : "100vw"} quality={85} unoptimized={strip} priority />
         </div>
       </div>
       {figs.length > 1 && (

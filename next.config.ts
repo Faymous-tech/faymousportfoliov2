@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    // 85 for case-study figures (sharper text in screens), 75 everywhere else.
+    qualities: [75, 85],
     remotePatterns: [
       {
         protocol: "https",
