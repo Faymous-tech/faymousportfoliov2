@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -12,6 +12,11 @@ import LetsTalk from "@/components/home/LetsTalk";
 import PixelNumber from "@/components/ui/PixelNumber";
 import { projects } from "@/lib/projects";
 import { projectTheme, pad2 } from "@/lib/theme";
+import { CASE_FIGURES } from "@/lib/caseFigures";
+import { FigureGrid, Lightbox } from "@/components/case/Figures";
+
+// Figure numbers in Visual explorations / More flows start here (as before: Fig. 02 onwards).
+const FIG0 = 2;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -163,6 +168,7 @@ export default function CaseStudyPage() {
   const index = projects.findIndex((p) => p.id === id);
   const project = projects[index];
   const root = useRef<HTMLDivElement>(null);
+  const [lb, setLb] = useState<number | null>(null);
 
   useEffect(() => {
     if (!root.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -213,10 +219,8 @@ export default function CaseStudyPage() {
   }
 
   const t = projectTheme(project.id);
-  const showcaseList =
-    project.showcaseImages && project.showcaseImages.length > 0
-      ? project.showcaseImages
-      : [0, 1, 2].map(() => ({ src: project.heroImage, caption: `Selected screen from the ${project.title} experience.` }));
+  const figs = CASE_FIGURES[project.id] ?? { visual: [], flows: [] };
+  const allFigs = [...figs.visual, ...figs.flows];
   const isDesignSystem = !!project.processImages;
   const flowsLabel = isDesignSystem ? "Design system" : "More flows";
 
@@ -230,16 +234,11 @@ export default function CaseStudyPage() {
         .cs-story { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px 72px; align-items: start; }
         .cs-meta { position: sticky; top: 100px; }
         .cs-research { display: grid; grid-template-columns: 55fr 45fr; gap: 48px; align-items: start; }
-        .ds-card { height: 700px; }
-        .ve-scroll, .ve-scroll-x { overscroll-behavior: contain; }
-        .ve-scroll { scrollbar-width: thin; scrollbar-color: rgba(236,241,234,.25) transparent; }
-        .ve-scroll-x { scrollbar-width: thin; scrollbar-color: rgba(236,241,234,.25) transparent; }
         .cs-cap { display: flex; gap: 14px; margin-top: 16px; color: var(--muted); }
         .cs-sec { padding-top: clamp(72px, 12vh, 128px); }
         @media (max-width: 860px) {
           .cs-two, .cs-story, .cs-research { grid-template-columns: minmax(0, 1fr); }
           .cs-meta { position: static; }
-          .ds-card { height: 320px; }
           .cs-water { font-size: 40vw; top: 30%; }
         }
       `}</style>
@@ -324,28 +323,7 @@ export default function CaseStudyPage() {
             <p data-reveal style={{ fontSize: 17, lineHeight: 1.75, color: "var(--muted)", maxWidth: 640, margin: "0 0 40px" }}>
               With a clear understanding of user needs, we moved into visual exploration — translating research insights into early interface concepts, layout structures, and interaction patterns that would define the product&apos;s look and feel.
             </p>
-            <div data-reveal>
-              {project.visualExplorationsImage ? (
-                project.id === "addicto" ? (
-                  <div style={{ ...FRAME, padding: 0, overflow: "hidden" }}>
-                    <div className="ve-scroll-x" data-lenis-prevent style={{ aspectRatio: "16 / 9", overflowX: "auto", overflowY: "hidden", width: "100%", padding: 20, boxSizing: "border-box" }}>
-                      <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="90vw" style={{ height: "100%", width: "auto", maxWidth: "none", display: "block" }} />
-                    </div>
-                  </div>
-                ) : project.id === "repmirror" ? (
-                  <div style={FRAME}><div style={{ borderRadius: 20, overflow: "hidden" }}><Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="90vw" style={{ width: "100%", height: "auto", display: "block" }} /></div></div>
-                ) : (
-                  <div style={{ ...FRAME, padding: 0, overflow: "hidden" }}>
-                    <div className="ve-scroll" data-lenis-prevent style={{ aspectRatio: "16 / 9", overflowY: "auto", overflowX: "hidden", width: "100%", padding: 20, boxSizing: "border-box" }}>
-                      <Image src={project.visualExplorationsImage} alt={`${project.title} — visual explorations`} width={0} height={0} sizes="(max-width: 768px) 100vw, 90vw" style={{ width: "100%", height: "auto", display: "block", borderRadius: 12 }} />
-                    </div>
-                  </div>
-                )
-              ) : (
-                <div style={FRAME}><div style={{ position: "relative", aspectRatio: "16 / 9", borderRadius: 20, overflow: "hidden" }}><Image src={showcaseList[1].src} alt={`${project.title} — screen 2`} fill style={{ objectFit: "cover" }} sizes="90vw" /></div></div>
-              )}
-              <div className="cs-cap mono"><span style={{ color: "var(--lime)", whiteSpace: "nowrap" }}>Fig. 02</span><span>{showcaseList[1].caption}</span></div>
-            </div>
+            <FigureGrid figs={figs.visual} start={FIG0} title={project.title} onOpen={(i) => setLb(i)} />
           </section>
 
           {/* ── 03 More flows / Design system ── */}
@@ -356,39 +334,7 @@ export default function CaseStudyPage() {
                 ? "A cohesive design system was established to ensure consistency across every screen — covering typography scales, color tokens, spacing rules, and reusable component patterns."
                 : "A selection of additional screens showcasing the depth of the product experience — from edge cases to secondary flows that round out the full user journey."}
             </p>
-            <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-              {([
-                { card: project.processImages?.[0], scrollSrc: project.moreFlowsImage1 },
-                { card: project.processImages?.[1], scrollSrc: project.moreFlowsImage2 },
-              ]).map(({ card, scrollSrc }, ci) => (
-                <div key={ci} data-reveal className="ds-card" style={{ flex: "1 1 calc(50% - 8px)", minWidth: 280, borderRadius: "var(--radius)", overflow: "hidden", position: "relative", background: "var(--surface)", border: "1px solid var(--line)", display: scrollSrc || card ? "block" : "grid", placeItems: "center" }}>
-                  {scrollSrc ? (
-                    <div className="ve-scroll" data-lenis-prevent={project.id === "addicto" || project.id === "repmirror" || ci === 0 || project.id === "dexcimal" ? undefined : true} style={project.id === "addicto" || project.id === "repmirror" || ci === 0 || project.id === "dexcimal"
-                      ? { width: "100%", height: "100%", overflow: "hidden" }
-                      : { width: "100%", height: "100%", overflowY: "auto", overflowX: "hidden", padding: 20, boxSizing: "border-box" }}>
-                      <Image
-                        src={scrollSrc} alt={`${project.title} — ${flowsLabel} ${ci + 1}`} width={0} height={0} sizes="(max-width: 768px) 100vw, 45vw"
-                        style={project.id === "addicto" || project.id === "repmirror"
-                          ? { width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block" }
-                          : ci === 0
-                          ? { width: "100%", height: "100%", objectFit: "cover", objectPosition: project.id === "dexcimal" ? "center" : "center 100%", display: "block" }
-                          : project.id === "dexcimal"
-                            ? { width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block" }
-                            : { width: "100%", height: "auto", display: "block" }}
-                      />
-                    </div>
-                  ) : card ? (
-                    <Image src={card.src} alt={`${project.title} — ${flowsLabel} ${ci + 1}`} fill style={{ objectFit: "cover" }} sizes="45vw" />
-                  ) : (
-                    <span className="mono" style={{ color: "var(--muted)" }}>{isDesignSystem ? "Design system screens coming soon" : "Additional screens coming soon"}</span>
-                  )}
-                </div>
-              ))}
-            </div>
-            <div className="cs-cap mono" data-reveal>
-              <span style={{ color: "var(--lime)", whiteSpace: "nowrap" }}>Fig. 03</span>
-              <span>{isDesignSystem ? "A snapshot of the component library, typography scale, and color tokens used across the product." : "Additional screens highlighting the depth and consistency of the full product experience."}</span>
-            </div>
+            <FigureGrid figs={figs.flows} start={FIG0 + figs.visual.length} title={project.title} onOpen={(i) => setLb(figs.visual.length + i)} />
           </section>
 
           {/* ── 04 Outcome & Learnings ── */}
@@ -421,6 +367,7 @@ export default function CaseStudyPage() {
         />
       </main>
       <Footer />
+      <Lightbox figs={allFigs} index={lb} first={FIG0} title={project.title} onClose={() => setLb(null)} onNav={setLb} />
     </div>
   );
 }
