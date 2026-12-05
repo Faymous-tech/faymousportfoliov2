@@ -575,38 +575,38 @@ export const CASE_FIGURES: Record<string, { visual: Fig[]; flows: Fig[] }> = {
     "flows": [
       {
         "src": "/images/addicto/mf/01-home.webp",
-        "w": 318,
-        "h": 958,
-        "span": "third",
+        "w": 1379,
+        "h": 8000,
+        "span": "half",
         "caption": "Homepage."
       },
       {
-        "src": "/images/addicto/mf/02-home-alt.webp",
-        "w": 318,
-        "h": 1076,
-        "span": "third",
-        "caption": "Homepage, alternate direction."
+        "src": "/images/addicto/mf/02-home-lower.webp",
+        "w": 2400,
+        "h": 7243,
+        "span": "half",
+        "caption": "Homepage, lower sections: campaign video, Presidential line, Addicted Times and Addicto in Eden."
       },
       {
-        "src": "/images/addicto/mf/03-limited.webp",
-        "w": 318,
-        "h": 389,
-        "span": "third",
-        "caption": "Limited editions collection."
-      },
-      {
-        "src": "/images/addicto/mf/04-nav.webp",
-        "w": 317,
-        "h": 142,
-        "span": "third",
+        "src": "/images/addicto/mf/03-nav.webp",
+        "w": 2400,
+        "h": 1083,
+        "span": "full",
         "caption": "Extended navigation menu."
       },
       {
-        "src": "/images/addicto/mf/05-checkout.webp",
-        "w": 318,
-        "h": 424,
+        "src": "/images/addicto/mf/04-limited.webp",
+        "w": 2400,
+        "h": 2945,
         "span": "third",
-        "caption": "Product page and checkout."
+        "caption": "Limited editions collection page."
+      },
+      {
+        "src": "/images/addicto/mf/05-product.webp",
+        "w": 2400,
+        "h": 3208,
+        "span": "third",
+        "caption": "Product page."
       },
       {
         "src": "/images/addicto/mf/06-in-store.webp",
