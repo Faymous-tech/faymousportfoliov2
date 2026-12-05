@@ -46,7 +46,7 @@ const CSS = `
     .fg-quarter, .fg-phone { grid-column: span 6; --cap: 380px; }
     .fg-zoom { top: 16px; right: 16px; width: 34px; height: 34px; }
     .fg-hint { left: 16px; bottom: 16px; }
-    .fg-strip { --sh: 300px; }
+    .fg-strip { height: calc(var(--sh, 460px) * 0.62); }
     .fg-quarter .cs-cap, .fg-phone .cs-cap { flex-direction: column; gap: 4px; font-size: 11px; }
   }
   /* on touch screens let the page carry on scrolling once a frame reaches its end */
@@ -107,7 +107,7 @@ function Figure({ fig, n, title, onOpen }: { fig: Fig; n: number; title: string;
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
       >
         <span className="fg-zoom"><ZoomIcon /></span>
-        <div ref={scroller} className={`fg-scroll${mode}`} style={fig.fit === "cover" ? ({ ["--ar" as string]: `${fig.w} / ${fig.h}` } as React.CSSProperties) : undefined} data-lenis-prevent={fig.fit ? undefined : true} onScroll={() => !scrolled && setScrolled(true)}>
+        <div ref={scroller} className={`fg-scroll${mode}`} style={fig.fit === "cover" ? ({ ["--ar" as string]: `${fig.w} / ${fig.h}` } as React.CSSProperties) : fig.sh ? ({ ["--sh" as string]: `${fig.sh}px` } as React.CSSProperties) : undefined} data-lenis-prevent={fig.fit ? undefined : true} onScroll={() => !scrolled && setScrolled(true)}>
           <Image src={fig.src} alt={`${title} — ${fig.caption}`} width={fig.w} height={fig.h} sizes={SIZES[fig.span]} quality={85} unoptimized={strip} draggable={false} />
         </div>
         {overflow && <span className="fg-hint mono" style={{ opacity: scrolled ? 0 : 1 }} aria-hidden="true">{strip ? "↔ Drag or scroll" : "↕ Scroll"}</span>}

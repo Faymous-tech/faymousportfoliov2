@@ -1,7 +1,7 @@
 // Generated from the case-study composites: one artifact per frame.
 // Used only by the Visual explorations and More flows sections.
 export type FigSpan = "full" | "half" | "third" | "quarter";
-export type Fig = { src: string; w: number; h: number; span: FigSpan; caption: string; fit?: "contain" | "cover" | "strip" };
+export type Fig = { src: string; w: number; h: number; span: FigSpan; caption: string; fit?: "contain" | "cover" | "strip"; sh?: number };
 
 export const CASE_FIGURES: Record<string, { visual: Fig[]; flows: Fig[] }> = {
   "cleverfolks": {
@@ -93,91 +93,29 @@ export const CASE_FIGURES: Record<string, { visual: Fig[]; flows: Fig[] }> = {
         "caption": "Character comparison: Skyler with Dash."
       },
       {
-        "src": "/images/cleverfolks/mf/06-mobile.webp",
-        "w": 1668,
-        "h": 1530,
+        "src": "/images/cleverfolks/mf/06-mobile-pages.webp",
+        "w": 4538,
+        "h": 8000,
         "span": "full",
-        "caption": "Responsive mobile pages."
+        "caption": "Responsive mobile pages: homepage, Memory Lane, Dash and pricing."
       },
       {
-        "src": "/images/cleverfolks/mf/08-desktop-onboarding-1.webp",
-        "w": 12644,
-        "h": 1500,
-        "span": "full",
-        "caption": "Desktop onboarding. About you: getting to know the business.",
-        "fit": "strip"
-      },
-      {
-        "src": "/images/cleverfolks/mf/08-desktop-onboarding-2.webp",
-        "w": 12644,
-        "h": 1500,
-        "span": "full",
-        "caption": "Desktop onboarding. Setting up Blake.",
-        "fit": "strip"
-      },
-      {
-        "src": "/images/cleverfolks/mf/08-desktop-onboarding-3.webp",
-        "w": 12845,
-        "h": 1500,
-        "span": "full",
-        "caption": "Desktop onboarding. Setting up Cole.",
-        "fit": "strip"
-      },
-      {
-        "src": "/images/cleverfolks/mf/08-desktop-onboarding-4.webp",
+        "src": "/images/cleverfolks/mf/08-desktop-onboarding.webp",
         "w": 12858,
-        "h": 1500,
+        "h": 3000,
         "span": "full",
-        "caption": "Desktop onboarding. Setting up Vera.",
-        "fit": "strip"
+        "caption": "Desktop onboarding: setting up Blake (top) and Vera (bottom).",
+        "fit": "strip",
+        "sh": 640
       },
       {
-        "src": "/images/cleverfolks/mf/08-desktop-onboarding-5.webp",
-        "w": 12748,
-        "h": 1500,
-        "span": "full",
-        "caption": "Desktop onboarding. Setting up Skyler.",
-        "fit": "strip"
-      },
-      {
-        "src": "/images/cleverfolks/mf/09-mobile-onboarding-1.webp",
-        "w": 6340,
-        "h": 1600,
-        "span": "full",
-        "caption": "Mobile onboarding. About you: getting to know the business.",
-        "fit": "strip"
-      },
-      {
-        "src": "/images/cleverfolks/mf/09-mobile-onboarding-2.webp",
+        "src": "/images/cleverfolks/mf/09-mobile-onboarding.webp",
         "w": 7102,
-        "h": 1600,
+        "h": 3200,
         "span": "full",
-        "caption": "Mobile onboarding. Meeting Memory Lane and setting up the first AI employee.",
-        "fit": "strip"
-      },
-      {
-        "src": "/images/cleverfolks/mf/09-mobile-onboarding-3.webp",
-        "w": 5793,
-        "h": 1600,
-        "span": "full",
-        "caption": "Mobile onboarding. Setting up Cole.",
-        "fit": "strip"
-      },
-      {
-        "src": "/images/cleverfolks/mf/09-mobile-onboarding-4.webp",
-        "w": 7374,
-        "h": 1600,
-        "span": "full",
-        "caption": "Mobile onboarding. Setting up Vera.",
-        "fit": "strip"
-      },
-      {
-        "src": "/images/cleverfolks/mf/09-mobile-onboarding-5.webp",
-        "w": 7086,
-        "h": 1600,
-        "span": "full",
-        "caption": "Mobile onboarding. Setting up Skyler.",
-        "fit": "strip"
+        "caption": "Mobile onboarding: setting up Skyler (top) and Dash (bottom).",
+        "fit": "strip",
+        "sh": 640
       }
     ]
   },
