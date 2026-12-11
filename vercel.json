@@ -1,0 +1,17 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": ".",
+  "redirects": [
+    { "source": "/work/repmirror", "destination": "/#repmirror", "permanent": false },
+    { "source": "/work/cleverfolks", "destination": "/#cf", "permanent": false },
+    { "source": "/work/nanaade", "destination": "/#nanaade", "permanent": false },
+    { "source": "/work/addicto", "destination": "/#addicto", "permanent": false },
+    { "source": "/work/:path*", "destination": "/", "permanent": false },
+    { "source": "/about", "destination": "/", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/(m|fonts)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+  ]
+}
