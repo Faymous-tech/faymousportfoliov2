@@ -8,6 +8,8 @@
     { "source": "/work/cleverfolks", "destination": "/#cf", "permanent": false },
     { "source": "/work/nanaade", "destination": "/#nanaade", "permanent": false },
     { "source": "/work/addicto", "destination": "/#addicto", "permanent": false },
+    { "source": "/work/kclautx", "destination": "/#kclautx", "permanent": false },
+    { "source": "/work/mountti", "destination": "/#mountti", "permanent": false },
     { "source": "/work/:path*", "destination": "/", "permanent": false },
     { "source": "/about", "destination": "/", "permanent": false }
   ],
